@@ -53,14 +53,16 @@ begin
         reviewed_at = now()
     where id = req.id;
 
-    insert into public.notifications (business_id, user_id, title, body, category, link)
-    select p.business_id, p.id,
-           'Access request declined',
-           'The access request for ' || req.full_name || ' was declined.',
-           'general',
-           '/team'
-    from public.profiles p
-    where p.id = p_admin_id;
+    perform public.notify(
+      p_admin_id,
+      req.business_id,
+      'general',
+      'Access request declined',
+      'The access request for ' || req.full_name || ' was declined.',
+      '/team',
+      'access-request:' || req.id::text || ':declined',
+      false
+    );
 
     return jsonb_build_object('state', 'declined');
   end if;
@@ -104,14 +106,16 @@ begin
       reviewed_at = now()
   where id = req.id;
 
-  insert into public.notifications (business_id, user_id, title, body, category, link)
-  select p.business_id, p.id,
-         'Access request approved',
-         'An invitation has been created for ' || req.full_name || ' (' || req.email || ').',
-         'general',
-         '/team'
-  from public.profiles p
-  where p.id = p_admin_id;
+  perform public.notify(
+    p_admin_id,
+    req.business_id,
+    'general',
+    'Access request approved',
+    'An invitation has been created for ' || req.full_name || ' (' || req.email || ').',
+    '/team',
+    'access-request:' || req.id::text || ':approved',
+    false
+  );
 
   return jsonb_build_object('state', 'approved', 'invitation_id', invite_id);
 end;
