@@ -133,6 +133,7 @@ export const RATE_LIMITS = {
   webhook: 600,
   integrations: 30,
   invitations: 20,
+  accessRequests: 20,
   documents: 60,
   calendar: 60,
 } as const
