@@ -98,7 +98,9 @@ export async function reviewAccessRequest(
       return ok({
         state: 'approved',
         invitationId: body.invitationId,
-        delivery: sent.ok ? sent.data : { state: 'failed', error: sent.error.message },
+        delivery: sent.ok
+          ? sent.data
+          : { state: 'failed', error: sent.error.message },
       })
     }
     return failed('The server returned an unexpected response.')
