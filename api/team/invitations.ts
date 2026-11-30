@@ -183,7 +183,7 @@ export function createInvitationsHandler(deps: Deps) {
 
     if (!env.appUrl) return json({ error: 'not_configured', missing: ['APP_URL'] }, 503)
     const link = await invitationLink(db, inv, env.appUrl)
-    if (!link.ok) return json({ error: link.error, message: link.message }, link.status)
+    if (link.ok === false) return json({ error: link.error, message: link.message }, link.status)
     const expires = new Date(Date.now() + WEEK_MS)
     const opened = {
       auth_user_id: link.userId ?? inv.auth_user_id,
