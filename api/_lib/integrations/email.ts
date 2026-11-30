@@ -25,7 +25,7 @@ export const resend: Adapter = {
     const r = await call(ctx.fetch, 'https://api.resend.com/domains', {
       headers: { Authorization: `Bearer ${apiKey}` },
     })
-    if (r.network) return { ok: false, error: `Could not reach Resend: ${r.error}` }
+    if (r.network === true) return { ok: false, error: `Could not reach Resend: ${r.error}` }
     const name = str(r.body.name)
     const capabilities: Capability[] = ['send_email', 'attachments']
     if (credentials.webhookSecret) capabilities.push('delivery_tracking')
@@ -86,7 +86,7 @@ async function googleToken(
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: form(body),
   })
-  if (r.network || !r.res.ok || !str(r.body.access_token)) return null
+  if (r.network === true || !r.res.ok || !str(r.body.access_token)) return null
   return r.body
 }
 
@@ -168,7 +168,7 @@ export const google: Adapter = {
     const who = await call(ctx.fetch, 'https://openidconnect.googleapis.com/v1/userinfo', {
       headers: auth,
     })
-    if (who.network) return { ok: false, error: `Could not reach Google: ${who.error}` }
+    if (who.network === true) return { ok: false, error: `Could not reach Google: ${who.error}` }
     if (!who.res.ok || !str(who.body.email))
       return { ok: false, error: 'Google did not confirm the account. Connect again.' }
     const info = await call(
@@ -220,7 +220,7 @@ export const google: Adapter = {
         body: JSON.stringify({ raw: Buffer.from(raw, 'utf8').toString('base64url') }),
       },
     )
-    if (r.network) return failure('Gmail', r, false)
+    if (r.network === true) return failure('Gmail', r, false)
     if (r.res.ok && str(r.body.id))
       return { ok: true, id: `gmail:${str(r.body.id)}`, sender: address }
     const err = (r.body.error ?? {}) as Record<string, unknown>
@@ -246,7 +246,7 @@ async function msToken(body: Record<string, string>, ctx: AdapterContext) {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: form(body),
   })
-  if (r.network || !r.res.ok || !str(r.body.access_token)) return null
+  if (r.network === true || !r.res.ok || !str(r.body.access_token)) return null
   return r.body
 }
 
@@ -326,7 +326,7 @@ export const microsoft: Adapter = {
       'https://graph.microsoft.com/v1.0/me?$select=id,mail,userPrincipalName,displayName',
       { headers: { Authorization: `Bearer ${str(credentials.accessToken)}` } },
     )
-    if (r.network) return { ok: false, error: `Could not reach Microsoft: ${r.error}` }
+    if (r.network === true) return { ok: false, error: `Could not reach Microsoft: ${r.error}` }
     if (!r.res.ok)
       return { ok: false, error: 'Microsoft did not confirm the mailbox. Connect again.' }
     const scopes = Array.isArray(credentials.scopes) ? (credentials.scopes as string[]) : []
@@ -375,7 +375,7 @@ export const microsoft: Adapter = {
       },
       body: JSON.stringify({ message, saveToSentItems: true }),
     })
-    if (r.network) return failure('Outlook', r, false)
+    if (r.network === true) return failure('Outlook', r, false)
     // Accepted (202): Microsoft does not give the message an id here.
     if (r.res.status === 202 || r.res.ok) {
       return { ok: true, id: null, sender: connection.settings.address ?? connection.accountLabel }
