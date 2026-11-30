@@ -48,7 +48,7 @@ function base64Utf8(value: string): string {
   return base64(Uint8Array.from(bytes))
 }
 
-const wrap = (b64: string) => b64.replace(/.{1,76}/g, 'const wrap = (b64: string) => b64.replace(/.{1,76}/g, '$&\r\n').trimEnd()\r\n').trimEnd()
+const wrap = (b64: string) => b64.replace(/.{1,76}/g, '$&\r\n').trimEnd()
 
 export interface MimeEmail {
   from: string
