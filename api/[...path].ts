@@ -38,7 +38,7 @@ const json = (body: Record<string, string>, status: number, headers: Record<stri
     headers: { 'content-type': 'application/json; charset=utf-8', ...headers },
   })
 
-export default async function handler(request: Request): Promise<Response> {
+async function dispatch(request: Request): Promise<Response> {
   const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/'
   const route = routes[path]
   if (!route) return json({ error: 'not_found' }, 404)
@@ -51,4 +51,12 @@ export default async function handler(request: Request): Promise<Response> {
   }
 
   return action(request)
+}
+
+export function GET(request: Request): Promise<Response> {
+  return dispatch(request)
+}
+
+export function POST(request: Request): Promise<Response> {
+  return dispatch(request)
 }
