@@ -20,7 +20,7 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
-    "api/[...path].ts",
+    "api/[...].ts",
     "server/api/**/*.ts",
     "api/_lib/**/*.ts",
     "shared/**/*.ts"
