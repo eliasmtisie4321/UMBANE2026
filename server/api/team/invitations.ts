@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { providerInfo } from '../../../shared/integrations.js'
-import { builtInOf, type DeliveryConfig } from '../../api/_lib/deliver.js'
-import { isRoute, routeFor } from '../../api/_lib/integrations/sender.js'
-import { textToHtml } from '../../api/_lib/resend.js'
+import { builtInOf, type DeliveryConfig } from '../../../api/_lib/deliver.js'
+import { isRoute, routeFor } from '../../../api/_lib/integrations/sender.js'
+import { textToHtml } from '../../../api/_lib/resend.js'
 import {
   adminCaller,
   adminClient,
@@ -13,7 +13,7 @@ import {
   tooManyRequests,
   withinRateLimit,
   type ServerEnv,
-} from '../../api/_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
