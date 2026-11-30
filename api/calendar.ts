@@ -147,7 +147,7 @@ export function createCalendarHandler(deps: Deps) {
       if ('missing' in mine)
         return json({ connected: false, account: mine.account, error: mine.error, events: [] })
       const listed = await listEvents(mine.credentials, from.toISOString(), to.toISOString(), ctx)
-      if (!listed.ok) {
+      if (listed.ok === false) {
         if (listed.status === 401 || listed.status === 403)
           await markError(db, mine.row.id, listed.error)
         return json({
@@ -203,7 +203,7 @@ export function createCalendarHandler(deps: Deps) {
         )
       }
       const r = await upsertEvent(calendar.credentials, toInput(event), ctx)
-      if (!r.ok) {
+      if (r.ok === false) {
         await record({ google_error: r.error })
         return json({ error: 'google', message: r.error }, 502)
       }
@@ -222,7 +222,7 @@ export function createCalendarHandler(deps: Deps) {
     if (event.google_event_id) {
       if (calendar && !('missing' in calendar)) {
         const r = await removeEvent(calendar.credentials, event.google_event_id, ctx)
-        if (!r.ok) {
+        if (r.ok === false) {
           if (action === 'remove') return json({ error: 'google', message: r.error }, 502)
           left = true
         }
