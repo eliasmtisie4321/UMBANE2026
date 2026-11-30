@@ -378,7 +378,7 @@ export const linkedin: Adapter = {
         visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' },
       }),
     })
-    if (r.network) return failure('LinkedIn', r, false)
+    if (r.network === true) return failure('LinkedIn', r, false)
     const urn = r.res.headers.get('x-restli-id') ?? str(r.body.id)
     if (r.res.ok && urn) {
       return {
