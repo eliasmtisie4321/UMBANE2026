@@ -32,7 +32,7 @@ const routes: Record<string, Route> = {
   '/api/webhooks/resend': resendWebhook,
 }
 
-const json = (body: Record<string, string>, status: number, headers: HeadersInit = {}) =>
+const json = (body: Record<string, string>, status: number, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', ...headers },
