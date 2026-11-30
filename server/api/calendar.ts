@@ -4,16 +4,16 @@ import {
   removeEvent,
   upsertEvent,
   type CalendarEventInput,
-} from '../api/_lib/integrations/calendar.js'
-import { encryptionKey } from '../api/_lib/integrations/crypto.js'
-import { adapterFor } from '../api/_lib/integrations/registry.js'
+} from '../../api/_lib/integrations/calendar.js'
+import { encryptionKey } from '../../api/_lib/integrations/crypto.js'
+import { adapterFor } from '../../api/_lib/integrations/registry.js'
 import {
   freshCredentials,
   loadSecrets,
   markError,
   type IntegrationRow,
-} from '../api/_lib/integrations/store.js'
-import type { Credentials } from '../api/_lib/integrations/types.js'
+} from '../../api/_lib/integrations/store.js'
+import type { Credentials } from '../../api/_lib/integrations/types.js'
 import {
   adapterContext,
   adminClient,
@@ -25,7 +25,7 @@ import {
   withinRateLimit,
   type ServerEnv,
   type StaffCaller,
-} from '../api/_lib/server.js'
+} from '../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_RANGE_MS = 93 * 24 * 60 * 60 * 1000
