@@ -466,7 +466,7 @@ export function createIntegrationsHandler(deps: Deps) {
             toConnection(updated),
             ctx,
           )
-          testEmail = r.ok ? { sent: true, to } : { sent: false, error: r.error }
+          testEmail = r.ok === true ? { sent: true, to } : { sent: false, error: r.error }
         }
       }
       return json({ connection: present(updated, deps.env, true), testEmail })
