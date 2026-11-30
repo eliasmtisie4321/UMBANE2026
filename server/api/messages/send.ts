@@ -4,7 +4,7 @@ import {
   deliverMessage,
   type AdminClient,
   type DeliveryConfig,
-} from '../../api/_lib/deliver.js'
+} from '../../../api/_lib/deliver.js'
 import {
   adminClient,
   canSend,
@@ -17,7 +17,7 @@ import {
   RATE_LIMITS,
   tooManyRequests,
   withinRateLimit,
-} from '../../api/_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** One Share action can reach several platforms; it is sent in one call. */
