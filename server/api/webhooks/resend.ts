@@ -1,4 +1,4 @@
-import type { AdminClient } from '../../api/_lib/deliver.js'
+import type { AdminClient } from '../../../api/_lib/deliver.js'
 import {
   adminClient,
   clientAddress,
@@ -8,11 +8,11 @@ import {
   tooManyRequests,
   withinRateLimit,
   type ServerEnv,
-} from '../../api/_lib/server.js'
-import { TRACKED_EVENTS, verifyWebhook } from '../../api/_lib/webhook.js'
-import { encryptionKey } from '../../api/_lib/integrations/crypto.js'
-import { str } from '../../api/_lib/integrations/http.js'
-import { loadIntegration, loadSecrets, type Db } from '../../api/_lib/integrations/store.js'
+} from '../../../api/_lib/server.js'
+import { TRACKED_EVENTS, verifyWebhook } from '../../../api/_lib/webhook.js'
+import { encryptionKey } from '../../../api/_lib/integrations/crypto.js'
+import { str } from '../../../api/_lib/integrations/http.js'
+import { loadIntegration, loadSecrets, type Db } from '../../../api/_lib/integrations/store.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
