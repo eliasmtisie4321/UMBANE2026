@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { deliverMessage, type AdminClient, type DeliveryConfig } from '../../api/_lib/deliver.js'
-import { deliverNotificationEmails } from '../../api/_lib/notify.js'
+import { deliverMessage, type AdminClient, type DeliveryConfig } from '../../../api/_lib/deliver.js'
+import { deliverNotificationEmails } from '../../../api/_lib/notify.js'
 import {
   adminClient,
   deliveryConfig,
@@ -13,7 +13,7 @@ import {
   RATE_LIMITS,
   tooManyRequests,
   withinRateLimit,
-} from '../../api/_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 interface Deps {
   env: ServerEnv
