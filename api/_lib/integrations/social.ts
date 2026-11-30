@@ -43,7 +43,7 @@ async function metaExchange(
     `${GRAPH}/oauth/access_token?${form({ client_id: app.clientId, client_secret: app.clientSecret, redirect_uri: redirectUri, code })}`,
     {},
   )
-  if (short.network || !short.res.ok || !str(short.body.access_token)) {
+  if (short.network === true || !short.res.ok || !str(short.body.access_token)) {
     throw new Error('Meta did not accept the sign-in. Try connecting again.')
   }
   const long = await call(
@@ -57,7 +57,7 @@ async function metaExchange(
     {},
   )
   const userToken =
-    !long.network && long.res.ok && str(long.body.access_token)
+    long.network === false && long.res.ok && str(long.body.access_token)
       ? str(long.body.access_token)
       : str(short.body.access_token)
   const perms = await call(
@@ -66,7 +66,7 @@ async function metaExchange(
     {},
   )
   const scopes =
-    !perms.network && Array.isArray(perms.body.data)
+    perms.network === false && Array.isArray(perms.body.data)
       ? (perms.body.data as Record<string, unknown>[])
           .filter((p) => p.status === 'granted')
           .map((p) => str(p.permission))
@@ -86,7 +86,7 @@ async function pagesFor(credentials: Credentials, ctx: AdapterContext): Promise<
     `${GRAPH}/me/accounts?${form({ fields: 'id,name,access_token,tasks', limit: '50', access_token: str(credentials.userToken) })}`,
     {},
   )
-  if (r.network) return `Could not reach Facebook: ${r.error}`
+  if (r.network === true) return `Could not reach Facebook: ${r.error}`
   if (!r.res.ok) return 'Facebook did not confirm the account. Connect again.'
   const rows = Array.isArray(r.body.data) ? (r.body.data as Record<string, unknown>[]) : []
   return rows
@@ -164,7 +164,7 @@ export const facebook: Adapter = {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: form(body),
     })
-    if (r.network) return failure('Facebook', r, false)
+    if (r.network === true) return failure('Facebook', r, false)
     const postId = str(r.body.post_id) || str(r.body.id)
     if (r.res.ok && postId) {
       return {
@@ -199,7 +199,7 @@ export const instagram: Adapter = {
         {},
       )
       const ig =
-        !r.network && r.res.ok
+        r.network === false && r.res.ok
           ? (r.body.instagram_business_account as Record<string, unknown> | undefined)
           : undefined
       if (ig && str(ig.id))
@@ -239,7 +239,7 @@ export const instagram: Adapter = {
       body: form({ image_url: m.imageUrl, caption, access_token: token }),
     })
     // Nothing is public until the second step, so a failure here is safe to retry.
-    if (created.network)
+    if (created.network === true)
       return {
         ok: false,
         retryable: true,
@@ -252,7 +252,7 @@ export const instagram: Adapter = {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: form({ creation_id: str(created.body.id), access_token: token }),
     })
-    if (published.network) return failure('Instagram', published, false)
+    if (published.network === true) return failure('Instagram', published, false)
     if (!published.res.ok || !str(published.body.id))
       return metaFailure('Instagram', published.res.status, published.body)
     const mediaId = str(published.body.id)
@@ -262,7 +262,7 @@ export const instagram: Adapter = {
       {},
     )
     const permalink =
-      !link.network && /^https:\/\//.test(str(link.body.permalink))
+      link.network === false && /^https:\/\//.test(str(link.body.permalink))
         ? str(link.body.permalink)
         : null
     return {
@@ -304,7 +304,7 @@ export const linkedin: Adapter = {
           client_secret: app.clientSecret,
         }),
       })
-      if (r.network || !r.res.ok || !str(r.body.access_token)) {
+      if (r.network === true || !r.res.ok || !str(r.body.access_token)) {
         throw new Error('LinkedIn did not accept the sign-in. Try connecting again.')
       }
       const scopes = str(r.body.scope)
@@ -345,7 +345,7 @@ export const linkedin: Adapter = {
     const r = await call(ctx.fetch, 'https://api.linkedin.com/v2/userinfo', {
       headers: { Authorization: `Bearer ${str(credentials.accessToken)}` },
     })
-    if (r.network) return { ok: false, error: `Could not reach LinkedIn: ${r.error}` }
+    if (r.network === true) return { ok: false, error: `Could not reach LinkedIn: ${r.error}` }
     if (!r.res.ok || !str(r.body.sub))
       return { ok: false, error: 'LinkedIn did not confirm the account. Connect again.' }
     return {
