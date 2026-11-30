@@ -230,7 +230,7 @@ export const googleCalendar: Adapter = {
       `https://oauth2.googleapis.com/tokeninfo?${form({ access_token: str(credentials.accessToken) })}`,
       {},
     )
-    const granted = info.network
+    const granted = info.network === true
       ? ((credentials.scopes as string[] | undefined) ?? [])
       : str(info.body.scope).split(/\s+/)
     if (!granted.includes(CALENDAR_SCOPE)) {
