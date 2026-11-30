@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { encryptionKey, webhookVerifyToken } from '../../api/_lib/integrations/crypto.js'
+import { encryptionKey, webhookVerifyToken } from '../../../api/_lib/integrations/crypto.js'
 import {
   metaSignatureOk,
   twilioCallbackUrl,
   twilioSignatureOk,
-} from '../../api/_lib/integrations/messaging.js'
-import { loadIntegration, loadSecrets } from '../../api/_lib/integrations/store.js'
+} from '../../../api/_lib/integrations/messaging.js'
+import { loadIntegration, loadSecrets } from '../../../api/_lib/integrations/store.js'
 import {
   adminClient,
   clientAddress,
@@ -15,8 +15,8 @@ import {
   tooManyRequests,
   withinRateLimit,
   type ServerEnv,
-} from '../../api/_lib/server.js'
-import { str } from '../../api/_lib/integrations/http.js'
+} from '../../../api/_lib/server.js'
+import { str } from '../../../api/_lib/integrations/http.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
