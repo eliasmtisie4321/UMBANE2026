@@ -11,6 +11,19 @@ team work, communication on every channel, and reports, in one place.
 
 ![Manager dashboard](docs/screenshots/dash-manager-desktop.png)
 
+## Project documentation
+
+The following documents describe the product, delivery approach and project brief:
+
+- [Product Requirements Document (PRD)](docs/PRD.md)
+- [Implementation Plan](docs/IMPLEMENTATION.md)
+- [Project Build Prompt (reconstructed)](docs/PROJECT-PROMPT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roles and Permissions](docs/PERMISSIONS.md)
+- [QA Report](docs/QA-REPORT-2026-11-27.md)
+
+The project build prompt is a consolidated reconstruction for documentation and mentor review; it is not claimed to be a verbatim copy of the first prompt used.
+
 ## Features
 
 | Area                          | What it does                                                                                                                                     |
