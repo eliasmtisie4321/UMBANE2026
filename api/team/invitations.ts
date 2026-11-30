@@ -270,24 +270,28 @@ export function createInvitationsHandler(deps: Deps) {
     }
     const via = `${providerInfo(route.provider)?.label ?? route.provider}${route.sender ? ` (${route.sender})` : ''}`
     const now = new Date().toISOString()
+    const delivery = result.ok
+      ? {
+          state: 'sent' as const,
+          providerMessageId: result.id,
+          error: null,
+          sentAt: now,
+        }
+      : {
+          state: 'failed' as const,
+          providerMessageId: null,
+          error: result.error.slice(0, 500),
+          sentAt: null,
+        }
     await db
       .from('staff_invitations')
-      .update(
-        result.ok
-          ? {
-              delivery_status: 'sent',
-              sent_at: now,
-              send_count: attempt,
-              last_error: null,
-              sent_via: via.slice(0, 200),
-            }
-          : {
-              delivery_status: 'failed',
-              send_count: attempt,
-              last_error: result.error.slice(0, 500),
-              sent_via: via.slice(0, 200),
-            },
-      )
+      .update({
+        delivery_status: delivery.state,
+        sent_at: delivery.sentAt,
+        send_count: attempt,
+        last_error: delivery.error,
+        sent_via: via.slice(0, 200),
+      })
       .eq('id', id)
     // In the communication history like every other message (without the link).
     await db.from('communication_logs').insert({
@@ -298,24 +302,24 @@ export function createInvitationsHandler(deps: Deps) {
       purpose: 'transactional',
       subject: email.subject,
       body: email.logged,
-      status: result.ok ? 'sent' : 'failed',
+      status: delivery.state,
       recipient: inv.email,
       recipient_name: inv.full_name,
       invitation_id: id,
       integration_id: route.integrationId,
       provider: route.provider,
       sender: route.sender,
-      provider_message_id: result.ok ? result.id : null,
-      error: result.ok ? null : result.error.slice(0, 500),
+      provider_message_id: delivery.providerMessageId,
+      error: delivery.error,
       created_by: caller.id,
-      sent_at: result.ok ? now : null,
+      sent_at: delivery.sentAt,
       last_event_at: now,
       attempts: 1,
     })
     return json(
-      result.ok
+      delivery.state === 'sent'
         ? { state: 'sent', via }
-        : { state: 'failed', error: result.error, canCopyLink: true },
+        : { state: 'failed', error: delivery.error, canCopyLink: true },
     )
   }
 }
