@@ -15,9 +15,9 @@ team work, communication on every channel, and reports, in one place.
 
 The following documents describe the product, delivery approach and project brief:
 
-- [Product Requirements Document (PRD)](docs/PRD.md)
-- [Implementation Plan](docs/IMPLEMENTATION.md)
-- [Project Build Prompt (reconstructed)](docs/PROJECT-PROMPT.md)
+- [Product Requirements Document (PRD)](PRD.md)
+- [Implementation Plan](IMPLEMENTATION.md)
+- [Project Build Prompt (reconstructed)](PROJECT-PROMPT.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roles and Permissions](docs/PERMISSIONS.md)
 - [QA Report](docs/QA-REPORT-2026-11-27.md)
