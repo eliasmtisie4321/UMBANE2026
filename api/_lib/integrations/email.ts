@@ -176,7 +176,7 @@ export const google: Adapter = {
       `https://oauth2.googleapis.com/tokeninfo?${form({ access_token: str(credentials.accessToken) })}`,
       {},
     )
-    const granted = info.network
+    const granted = info.network === true
       ? scopesOf((credentials.scopes as string[] | undefined)?.join(' '))
       : scopesOf(info.body.scope)
     if (!granted.includes(GOOGLE_SEND)) {
