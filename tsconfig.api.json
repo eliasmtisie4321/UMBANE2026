@@ -15,5 +15,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["api", "shared"]
+  "include": ["api/**/*.ts", "shared/**/*.ts"],
+  "exclude": ["api/**/*.test.ts", "api/**/__tests__/**"]
 }
