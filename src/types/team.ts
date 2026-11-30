@@ -70,6 +70,16 @@ export type InviteResult =
 /** Where an invitation stands: not sent yet, sent, delivery failed, accepted, expired or cancelled. */
 export type InvitationState = 'pending' | 'sent' | 'failed' | 'accepted' | 'expired' | 'cancelled'
 
+export interface AccessRequest {
+  id: string
+  fullName: string
+  email: string
+  phone: string | null
+  message: string | null
+  status: 'pending' | 'approved' | 'declined'
+  createdAt: string
+}
+
 export interface Invitation {
   id: string
   email: string

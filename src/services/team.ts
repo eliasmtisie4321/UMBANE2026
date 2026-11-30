@@ -1,4 +1,5 @@
 import type {
+  AccessRequest,
   Department,
   EmployeeUpdate,
   EmploymentStatus,
@@ -39,6 +40,74 @@ const fromRow = (r: Row): TeamMember => ({
   completedWithDue: num(r.completed_with_due),
   completedOnTime: num(r.completed_on_time),
 })
+
+/** Pending account requests. RLS restricts reads to authenticated managers/admins. */
+export const listAccessRequests = (client?: DbClient) =>
+  guarded<AccessRequest[]>('Access requests', client, async (c) => {
+    const { data, error } = await c
+      .from('access_requests')
+      .select('id, full_name, email, phone, message, status, created_at')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true })
+      .limit(100)
+    if (error) return err(mapReadError(error, 'Access requests'))
+    return ok(((data ?? []) as Row[]).map((r) => ({
+      id: String(r.id),
+      fullName: String(r.full_name),
+      email: String(r.email),
+      phone: str(r.phone),
+      message: str(r.message),
+      status: String(r.status) as AccessRequest['status'],
+      createdAt: String(r.created_at),
+    })))
+  })
+
+export type AccessRequestReviewResult =
+  | { state: 'approved'; invitationId: string; delivery: InvitationOutcome }
+  | { state: 'declined' }
+
+/** Approval is server-side; after approving, send the normal secure invitation. */
+export async function reviewAccessRequest(
+  action: 'approve' | 'decline',
+  requestId: string,
+  server: ServerApi = defaultServer(),
+): Promise<Result<AccessRequestReviewResult>> {
+  const failed = (message: string) => err({ code: 'unknown', message })
+  try {
+    const token = await server.token()
+    if (!token) return err({ code: 'unauthenticated', message: 'Please sign in again.' })
+    const res = await server.fetch('/api/access-requests/review', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, requestId }),
+    })
+    if (!(res.headers.get('content-type') ?? '').includes('application/json')) {
+      return failed('The server could not be reached. Please try again.')
+    }
+    const body = (await res.json()) as Record<string, unknown>
+    if (!res.ok) {
+      if (body.error === 'forbidden') return failed('Only an administrator can review access requests.')
+      if (body.error === 'not_found') return failed('This access request is no longer available.')
+      if (body.error === 'already_exists') return failed('An account or invitation already exists for this email.')
+      if (body.error === 'not_configured') return failed('Invitations are not configured on the server yet.')
+      return failed(typeof body.message === 'string' ? body.message : 'Could not review this request.')
+    }
+    if (body.state === 'declined') return ok({ state: 'declined' })
+    if (body.state === 'approved' && typeof body.invitationId === 'string') {
+      const sent = await invitationAction('send', body.invitationId, server)
+      return ok({
+        state: 'approved',
+        invitationId: body.invitationId,
+        delivery: sent.ok
+          ? sent.data
+          : { state: 'failed', error: sent.error.message },
+      })
+    }
+    return failed('The server returned an unexpected response.')
+  } catch {
+    return failed('The server could not be reached. Please try again.')
+  }
+}
 
 /** Everyone on the team (not clients), in employee-number order. */
 export const listTeam = (client?: DbClient) =>

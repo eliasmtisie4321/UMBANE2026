@@ -14,10 +14,17 @@ import { Select, Table, Td, Th } from '@/components/ui'
 import { useResource } from '@/hooks/useResource'
 import { getTaskSummary } from '@/services/tasks'
 import { InvitationRow } from '@/components/team/InvitationRow'
-import { cancelInvitation, invitationAction, listInvitations, listTeam } from '@/services/team'
+import {
+  cancelInvitation,
+  invitationAction,
+  listAccessRequests,
+  listInvitations,
+  listTeam,
+  reviewAccessRequest,
+} from '@/services/team'
 import { ROLE_LABEL } from '@/types/auth'
 import { labelOf } from '@/types/support'
-import { DEPARTMENTS, type Invitation, type TeamMember } from '@/types/team'
+import { DEPARTMENTS, type AccessRequest, type Invitation, type TeamMember } from '@/types/team'
 import { formatNumber } from '@/utils/format'
 import { patchParams, readEnum } from '@/utils/listParams'
 import { formatPhone } from '@/utils/phone'
@@ -56,11 +63,51 @@ export default function TeamScreen() {
     () => (isAdmin ? listInvitations() : Promise.resolve({ ok: true as const, data: [] })),
     `invites-${isAdmin}-${version}`,
   )
+  const accessRequests = useResource(
+    () => (isAdmin ? listAccessRequests() : Promise.resolve({ ok: true as const, data: [] })),
+    `access-requests-${isAdmin}-${version}`,
+  )
+  const [reviewing, setReviewing] = useState<string | null>(null)
+  const [reviewError, setReviewError] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState<Invitation | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const update = (patch: Record<string, string | undefined>) =>
     setParams(patchParams(params, patch), { replace: true })
+
+  async function review(request: AccessRequest, action: 'approve' | 'decline') {
+    setReviewing(request.id)
+    setReviewError(null)
+    const result = await reviewAccessRequest(action, request.id)
+    setReviewing(null)
+    if (!result.ok) return setReviewError(result.error.message)
+    if (result.data.state === 'declined') {
+      setNotice(`Access request from ${request.fullName} declined.`)
+    } else {
+      const delivery = result.data.delivery
+      switch (delivery.state) {
+        case 'sent':
+          setNotice(`Access approved and invitation sent to ${request.email}.`)
+          break
+        case 'failed':
+          setNotice(
+            `Access approved for ${request.email}, but the invitation could not be sent: ${delivery.error}. Resend it from Waiting to join.`,
+          )
+          break
+        case 'cancelled':
+          setNotice(
+            `Access approved for ${request.email}, but the invitation was cancelled. Create or resend it from Waiting to join.`,
+          )
+          break
+        case 'link':
+          setNotice(
+            `Access approved for ${request.email}. The invitation link is available from Waiting to join.`,
+          )
+          break
+      }
+    }
+    setVersion((v) => v + 1)
+  }
 
   async function cancel() {
     if (!cancelling) return
@@ -141,6 +188,70 @@ export default function TeamScreen() {
           })}
         />
       </div>
+
+      {isAdmin && (
+        <Panel
+          title="Access requests"
+          subtitle="Review requests from people asking to join Umbane. Approval sends an invitation; access starts only after they accept it."
+        >
+          {reviewError && <Notice>{reviewError}</Notice>}
+          <ResourceBoundary
+            state={accessRequests}
+            skeletonLines={3}
+            isEmpty={(rows) => rows.length === 0}
+            empty="No pending access requests."
+          >
+            {(rows) => (
+              <ul className="divide-y divide-outline-variant">
+                {rows.map((request) => (
+                  <li key={request.id} className="flex flex-col gap-3 py-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-on-surface">{request.fullName}</p>
+                        <p className="text-label-md text-on-surface-variant">{request.email}</p>
+                        {request.phone && (
+                          <p className="text-label-md text-on-surface-variant">
+                            {formatPhone(request.phone)}
+                          </p>
+                        )}
+                        {request.message && (
+                          <p className="mt-1 whitespace-pre-wrap text-body-sm text-on-surface-variant">
+                            {request.message}
+                          </p>
+                        )}
+                        <p className="mt-1 text-label-sm text-on-surface-variant">
+                          Requested {new Date(request.createdAt).toLocaleString('en-ZA')}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-warning-container px-2 py-1 text-label-sm text-on-surface">
+                        Pending
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={reviewing !== null}
+                        onClick={() => void review(request, 'approve')}
+                        className="min-h-10 rounded-md bg-primary px-3 text-label-md font-medium text-on-primary disabled:opacity-50"
+                      >
+                        {reviewing === request.id ? 'Processing…' : 'Approve & invite'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={reviewing !== null}
+                        onClick={() => void review(request, 'decline')}
+                        className="min-h-10 rounded-md border border-outline px-3 text-label-md font-medium text-on-surface disabled:opacity-50"
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ResourceBoundary>
+        </Panel>
+      )}
 
       <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Departments" subtitle="Active team members and their open tasks">

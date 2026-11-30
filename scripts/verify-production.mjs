@@ -171,6 +171,11 @@ async function functions() {
       `${APP}/api/notifications/flush`,
       { method: 'POST' },
     ],
+    [
+      'Access request reviews need an administrator',
+      `${APP}/api/access-requests/review`,
+      { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } },
+    ],
   ]
   for (const [name, url, init] of checks) {
     const r = await get(url, init)
@@ -210,6 +215,7 @@ const MIGRATIONS = [
   ['20261130000016 rate limits', 'api_rate_limits?select=key&limit=0'],
   ['20261201000017 integrations', 'integrations?select=id&limit=0'],
   ['20261202000018 search and calendar', 'calendar_events?select=id&limit=0'],
+  ['20261203000019 access request approval', 'rpc/review_access_request?p_request_id=00000000-0000-4000-8000-000000000000&p_admin_id=00000000-0000-4000-8000-000000000000&p_action=decline'],
 ]
 
 const rest = (path) =>

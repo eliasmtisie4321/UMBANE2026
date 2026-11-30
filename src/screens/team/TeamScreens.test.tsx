@@ -107,6 +107,15 @@ beforeEach(() => {
       member({ id: 's3', employeeCode: 'EMP-002', fullName: 'Old Hand', isActive: false }),
     ]),
   )
+  team.listAccessRequests.mockResolvedValue(ok([{
+    id: 'r1',
+    fullName: 'Thandi Nkosi',
+    email: 'thandi@example.co.za',
+    phone: '+27824419082',
+    message: 'I need access for customer support.',
+    status: 'pending',
+    createdAt: '2026-11-28T08:00:00Z',
+  }]))
   team.getTeamMember.mockImplementation(() => Promise.resolve(ok(member())))
   team.listInvitations.mockResolvedValue(
     ok([
@@ -197,6 +206,36 @@ describe('team page', () => {
     expect(
       within(screen.getByRole('table', { name: 'Employees' })).queryByText('Old Hand'),
     ).toBeNull()
+  })
+
+  it('lets an administrator approve an access request and send an invitation', async () => {
+    team.reviewAccessRequest.mockResolvedValue(ok({
+      state: 'approved',
+      invitationId: 'invite-r1',
+      delivery: { state: 'sent', via: 'Umbane email' },
+    }))
+    open('/team')
+    expect(await screen.findByText('Thandi Nkosi')).toBeInTheDocument()
+    expect(screen.getByText('I need access for customer support.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Approve & invite' }))
+    expect(await screen.findByText(/Access approved and invitation sent/)).toBeInTheDocument()
+    expect(team.reviewAccessRequest).toHaveBeenCalledWith('approve', 'r1')
+  })
+
+  it('lets an administrator decline an access request', async () => {
+    team.reviewAccessRequest.mockResolvedValue(ok({ state: 'declined' }))
+    open('/team')
+    await screen.findByText('Thandi Nkosi')
+    await userEvent.click(screen.getByRole('button', { name: 'Decline' }))
+    expect(await screen.findByText('Access request from Thandi Nkosi declined.')).toBeInTheDocument()
+    expect(team.reviewAccessRequest).toHaveBeenCalledWith('decline', 'r1')
+  })
+
+  it('does not load access requests for managers', async () => {
+    open('/team', 'manager')
+    await screen.findByRole('table', { name: 'Employees' })
+    expect(screen.queryByText('Thandi Nkosi')).toBeNull()
+    expect(team.listAccessRequests).not.toHaveBeenCalled()
   })
 
   it('shows how each invitation was sent', async () => {
