@@ -46,7 +46,9 @@ async function dispatch(request: Request): Promise<Response> {
   const method = request.method.toUpperCase() as Method
   const action = route[method]
   if (!action) {
-    const allowed = Object.keys(route).join(', ')
+    const allowed = (['GET', 'POST'] as const)
+      .filter((candidate) => typeof route[candidate] === 'function')
+      .join(', ')
     return json({ error: 'method_not_allowed' }, 405, { allow: allowed })
   }
 
