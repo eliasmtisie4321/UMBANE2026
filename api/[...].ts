@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import * as accessReview from '../server/api/access-requests/review.js'
 import * as calendar from '../server/api/calendar.js'
 import * as dailyCron from '../server/api/cron/daily.js'
