@@ -85,11 +85,26 @@ export default function TeamScreen() {
       setNotice(`Access request from ${request.fullName} declined.`)
     } else {
       const delivery = result.data.delivery
-      setNotice(
-        delivery.state === 'sent'
-          ? `Access approved and invitation sent to ${request.email}.`
-          : `Access approved for ${request.email}, but the invitation could not be sent: ${delivery.error}. Resend it from Waiting to join.`,
-      )
+      switch (delivery.state) {
+        case 'sent':
+          setNotice(`Access approved and invitation sent to ${request.email}.`)
+          break
+        case 'failed':
+          setNotice(
+            `Access approved for ${request.email}, but the invitation could not be sent: ${delivery.error}. Resend it from Waiting to join.`,
+          )
+          break
+        case 'cancelled':
+          setNotice(
+            `Access approved for ${request.email}, but the invitation was cancelled. Create or resend it from Waiting to join.`,
+          )
+          break
+        case 'link':
+          setNotice(
+            `Access approved for ${request.email}. The invitation link is available from Waiting to join.`,
+          )
+          break
+      }
     }
     setVersion((v) => v + 1)
   }
