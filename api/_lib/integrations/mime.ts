@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes } from 'crypto'
 import type { OutgoingAttachment } from './types.js'
 
 /** A header value with only plain ASCII left as is; anything else is UTF-8 encoded (RFC 2047). */
@@ -6,7 +6,7 @@ export function encodeHeader(value: string): string {
   const clean = value.replace(/[\r\n]+/g, ' ')
   return /^[\x20-\x7e]*$/.test(clean)
     ? clean
-    : `=?UTF-8?B?${Buffer.from(clean, 'utf8').toString('base64')}?=`
+    : `=?UTF-8?B?${base64Utf8(clean)}?=`
 }
 
 /** "Name <address>", with the name quoted or encoded; header injection is impossible. */
@@ -18,7 +18,37 @@ export function mailbox(address: string, name?: string | null): string {
   return /^[\x20-\x7e]*$/.test(n) ? `"${n}" <${addr}>` : `${encodeHeader(n)} <${addr}>`
 }
 
-const wrap = (b64: string) => b64.replace(/.{1,76}/g, '$&\r\n').trimEnd()
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+
+function base64(bytes: Uint8Array): string {
+  let output = ''
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i] ?? 0
+    const b = bytes[i + 1]
+    const c = bytes[i + 2]
+    output += BASE64[a >> 2]
+    output += BASE64[((a & 3) << 4) | (b === undefined ? 0 : b >> 4)]
+    output += b === undefined ? '=' : BASE64[((b & 15) << 2) | (c === undefined ? 0 : c >> 6)]
+    output += c === undefined ? '=' : BASE64[c & 63]
+  }
+  return output
+}
+
+function base64Utf8(value: string): string {
+  const encoded = encodeURIComponent(value)
+  const bytes: number[] = []
+  for (let i = 0; i < encoded.length; i += 1) {
+    if (encoded[i] === '%') {
+      bytes.push(Number.parseInt(encoded.slice(i + 1, i + 3), 16))
+      i += 2
+    } else {
+      bytes.push(encoded.charCodeAt(i))
+    }
+  }
+  return base64(Uint8Array.from(bytes))
+}
+
+const wrap = (b64: string) => b64.replace(/.{1,76}/g, 'const wrap = (b64: string) => b64.replace(/.{1,76}/g, '$&\r\n').trimEnd()\r\n').trimEnd()
 
 export interface MimeEmail {
   from: string
@@ -51,12 +81,12 @@ export function buildMime(e: MimeEmail, boundarySeed = randomBytes(12).toString(
     'Content-Type: text/plain; charset="UTF-8"',
     'Content-Transfer-Encoding: base64',
     '',
-    wrap(Buffer.from(e.text, 'utf8').toString('base64')),
+    wrap(base64Utf8(e.text)),
     `--${alt}`,
     'Content-Type: text/html; charset="UTF-8"',
     'Content-Transfer-Encoding: base64',
     '',
-    wrap(Buffer.from(e.html, 'utf8').toString('base64')),
+    wrap(base64Utf8(e.html)),
     `--${alt}--`,
   ]
   for (const a of e.attachments) {
