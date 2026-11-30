@@ -131,7 +131,7 @@ export function createCallbackHandler(deps: Deps) {
       ctx,
       before?.id ?? '',
     )
-    if (!verified.ok) {
+    if (verified.ok === false) {
       // Shown on the Integrations page; the provider's text is not put into the address.
       return backTo({
         error: 'verify',
