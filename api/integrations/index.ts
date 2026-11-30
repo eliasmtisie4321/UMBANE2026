@@ -306,7 +306,7 @@ export function createIntegrationsHandler(deps: Deps) {
       if (Object.keys(found).length) return json({ error: 'invalid', fields: found }, 422)
       const existing = await liveFor(db, caller.businessId, info.key)
       const verified = await adapter.verify(fields, settings, ctx, existing?.id ?? '')
-      if (!verified.ok) return json({ error: 'verification_failed', message: verified.error }, 422)
+      if (verified.ok === false) return json({ error: 'verification_failed', message: verified.error }, 422)
       const row = await saveConnection(
         db,
         key,
@@ -406,7 +406,7 @@ export function createIntegrationsHandler(deps: Deps) {
         )
       const verified = await adapter.verify(fresh, settings, ctx, row.id)
       const now = new Date().toISOString()
-      if (!verified.ok) {
+      if (verified.ok === false) {
         if (action === 'test') {
           await db
             .from('integrations')
