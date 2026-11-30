@@ -12,14 +12,14 @@ import {
   randomToken,
   sha256Hex,
   webhookVerifyToken,
-} from '../../api/_lib/integrations/crypto.js'
-import { twilioCallbackUrl } from '../../api/_lib/integrations/messaging.js'
+} from '../../../api/_lib/integrations/crypto.js'
+import { twilioCallbackUrl } from '../../../api/_lib/integrations/messaging.js'
 import {
   adapterFor,
   allowedCapabilities,
   oauthReady,
   redirectUri,
-} from '../../api/_lib/integrations/registry.js'
+} from '../../../api/_lib/integrations/registry.js'
 import {
   auditIntegration,
   freshCredentials,
@@ -29,8 +29,8 @@ import {
   toConnection,
   type Db,
   type IntegrationRow,
-} from '../../api/_lib/integrations/store.js'
-import type { Credentials, VerifiedAccount } from '../../api/_lib/integrations/types.js'
+} from '../../../api/_lib/integrations/store.js'
+import type { Credentials, VerifiedAccount } from '../../../api/_lib/integrations/types.js'
 import {
   adapterContext,
   adminClient,
@@ -41,7 +41,7 @@ import {
   tooManyRequests,
   withinRateLimit,
   type ServerEnv,
-} from '../../api/_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const OAUTH_STATE_MINUTES = 10
