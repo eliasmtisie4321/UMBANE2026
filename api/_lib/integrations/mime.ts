@@ -1,5 +1,17 @@
-import { randomBytes } from 'crypto'
 import type { OutgoingAttachment } from './types.js'
+
+function randomHex(length: number): string {
+  const bytes = new Uint8Array(length)
+  const webCrypto = (globalThis as unknown as {
+    crypto?: { getRandomValues<T extends Uint8Array>(array: T): T }
+  }).crypto
+  if (webCrypto) {
+    webCrypto.getRandomValues(bytes)
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256)
+  }
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
 
 /** A header value with only plain ASCII left as is; anything else is UTF-8 encoded (RFC 2047). */
 export function encodeHeader(value: string): string {
@@ -62,7 +74,7 @@ export interface MimeEmail {
 }
 
 /** A complete email (RFC 5322 with MIME), as Gmail's API takes it. */
-export function buildMime(e: MimeEmail, boundarySeed = randomBytes(12).toString('hex')): string {
+export function buildMime(e: MimeEmail, boundarySeed = randomHex(12)): string {
   const mixed = `mixed_${boundarySeed}`
   const alt = `alt_${boundarySeed}`
   const lines = [
