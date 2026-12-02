@@ -76,12 +76,19 @@ for (const f of files) {
 
 const notices = []
 db.onNotification?.((m) => notices.push(m))
-try {
-  await db.exec(readFileSync(`${repo}/tests/rls.test.sql`, 'utf8'), {
-    onNotice: (n) => console.log(n.message),
-  })
-  console.log('ALL RLS TESTS PASSED')
-} catch (e) {
-  console.log('TEST FAILURE:', e.message)
-  process.exit(2)
+// rls.test.sql first, then every other test file; each runs in its own transaction.
+const tests = readdirSync(`${repo}/tests`)
+  .filter((f) => f.endsWith('.test.sql'))
+  .sort((a, b) => (a === 'rls.test.sql' ? -1 : b === 'rls.test.sql' ? 1 : a.localeCompare(b)))
+for (const f of tests) {
+  try {
+    await db.exec(readFileSync(`${repo}/tests/${f}`, 'utf8'), {
+      onNotice: (n) => console.log(n.message),
+    })
+    console.log('passed', f)
+  } catch (e) {
+    console.log(`TEST FAILURE (${f}):`, e.message)
+    process.exit(2)
+  }
 }
+console.log('ALL RLS TESTS PASSED')
