@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ConfirmDialog } from '@/components/data/ConfirmDialog'
 import { PageHeader } from '@/components/data/PageHeader'
 import { ResourceBoundary } from '@/components/dashboard/Panel'
@@ -17,6 +17,8 @@ import { CustomerForm } from './CustomerForm'
 
 export function NewCustomerScreen() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const isTenant = searchParams.get('tenant') === '1'
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<AppError | null>(null)
 
@@ -26,7 +28,9 @@ export function NewCustomerScreen() {
     const result = await createCustomer(toCustomerInput(values))
     setSubmitting(false)
     if (result.ok) {
-      navigate(`/customers/${result.data.id}`, { state: { notice: 'Customer created.' } })
+      navigate(`/customers/${result.data.id}`, {
+        state: { notice: isTenant ? 'Tenant record created. You can now create their portal account and send an invitation below.' : 'Customer created.' },
+      })
     } else {
       setError(result.error)
     }
@@ -35,8 +39,12 @@ export function NewCustomerScreen() {
   return (
     <>
       <PageHeader
-        title="Add New Customer"
-        subtitle="Create a customer record. You can add properties to it afterwards."
+        title={isTenant ? 'Add New Tenant' : 'Add New Customer'}
+        subtitle={
+          isTenant
+            ? 'Create the tenant’s customer record first. You can then create their portal login and send an invitation from their profile.'
+            : 'Create a customer record. You can add properties to it afterwards.'
+        }
         back={{ to: '/customers', label: 'Customers' }}
       />
       <CustomerForm
