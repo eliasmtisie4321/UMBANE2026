@@ -226,13 +226,19 @@ export function createTenantInvitationsHandler(deps: Deps) {
       })
       if (created.error) {
         if (generated.created) await db.auth.admin.deleteUser(generated.userId)
+        if (/tenant_account_already_linked|tenant_account_conflict/.test(created.error.message ?? '')) {
+          return json({ error: 'account_conflict', message: 'This email is already linked to another Umbane account. Check the existing customer or team profile.' }, 409)
+        }
         if (created.error.code === '23505') {
-          return json({ error: 'invitation_exists', message: 'An account or invitation already exists for this email.' }, 409)
+          return json({ error: 'invitation_exists', message: 'An invitation already exists for this email. Resend it from the customer profile.' }, 409)
         }
         if (created.error.code === 'P0002') return json({ error: 'not_found' }, 404)
         if (created.error.code === '42501') return json({ error: 'forbidden' }, 403)
         if (/customer_email_required/.test(created.error.message ?? '')) {
           return json({ error: 'customer_email_required' }, 422)
+        }
+        if (/customer_inactive/.test(created.error.message ?? '')) {
+          return json({ error: 'customer_inactive' }, 409)
         }
         return json({ error: 'create_failed', message: 'The tenant account could not be prepared. Please try again.' }, 500)
       }
