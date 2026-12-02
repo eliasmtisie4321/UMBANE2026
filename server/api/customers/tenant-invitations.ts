@@ -269,7 +269,7 @@ export function createTenantInvitationsHandler(deps: Deps) {
 
     // Recover safely if the invitee confirmed their Auth email but profile creation previously
     // failed. The database function rechecks the admin, email, business and customer ownership.
-    if (invitation.auth_user_id) {
+    if (action !== 'cancel' && invitation.auth_user_id) {
       const authUser = await db.auth.admin.getUserById(invitation.auth_user_id)
       if (authUser.data?.user?.email_confirmed_at) {
         const repaired = await db.rpc('create_tenant_invitation', {
