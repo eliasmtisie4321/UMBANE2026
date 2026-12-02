@@ -41,4 +41,26 @@ export function canAccess(role: UserRole, path: string): boolean {
   return CLIENT_ALLOWED.some((p) => matches(p, path))
 }
 
-export const navFor = (role: UserRole) => NAV_ITEMS.filter((item) => canAccess(role, item.to))
+const CLIENT_NAV_LABELS: Record<string, string> = {
+  '/': 'Home',
+  '/properties': 'My Properties',
+  '/electricity-meters': 'Electricity',
+  '/sales-orders': 'Purchases & Orders',
+  '/support-tickets': 'Complaints & Support',
+}
+
+const STAFF_NAV_LABELS: Record<string, string> = {
+  '/': 'My Work',
+  '/tasks': 'My Tasks',
+}
+
+export const navFor = (role: UserRole) =>
+  NAV_ITEMS.filter((item) => canAccess(role, item.to)).map((item) => ({
+    ...item,
+    label:
+      role === 'client'
+        ? (CLIENT_NAV_LABELS[item.to] ?? item.label)
+        : role === 'staff'
+          ? (STAFF_NAV_LABELS[item.to] ?? item.label)
+          : item.label,
+  }))
