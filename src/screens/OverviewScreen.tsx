@@ -1,6 +1,7 @@
 import { Building2, Gauge, PackageMinus, Receipt, Ticket, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '@/auth/useAuth'
+import EmployeeWorkspace from '@/screens/EmployeeWorkspace'
 import {
   LowStockPanel,
   RecentActivityPanel,
@@ -148,10 +149,10 @@ export default function OverviewScreen() {
       </p>
       {isClient ? (
         <ClientOverview />
+      ) : profile.role === 'staff' ? (
+        <EmployeeWorkspace />
       ) : (
-        <BusinessOverview
-          canSeeActivity={profile.role === 'administrator' || profile.role === 'manager'}
-        />
+        <BusinessOverview canSeeActivity={profile.role === 'administrator' || profile.role === 'manager'} />
       )}
     </>
   )
