@@ -33,6 +33,7 @@ export interface TenantInvitationSummary {
   status: 'pending' | 'accepted' | 'cancelled'
   deliveryStatus: 'pending' | 'sent' | 'failed'
   expiresAt: string
+  isExpired: boolean
   sentAt: string | null
   lastError: string | null
 }
@@ -54,6 +55,7 @@ export const getTenantInvitation = (customerId: string, client?: DbClient) =>
       status: String(row.status) as TenantInvitationSummary['status'],
       deliveryStatus: String(row.delivery_status) as TenantInvitationSummary['deliveryStatus'],
       expiresAt: String(row.expires_at),
+      isExpired: new Date(String(row.expires_at)).getTime() <= Date.now(),
       sentAt: row.sent_at ? String(row.sent_at) : null,
       lastError: row.last_error ? String(row.last_error) : null,
     })
