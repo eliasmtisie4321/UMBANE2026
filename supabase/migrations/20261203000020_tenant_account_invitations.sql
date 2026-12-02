@@ -36,7 +36,7 @@ create trigger tenant_invitations_updated_at before update on public.tenant_invi
   for each row execute function public.set_updated_at();
 
 alter table public.tenant_invitations enable row level security;
-revoke all on public.tenant_invitations from anon;
+revoke all on public.tenant_invitations from anon, authenticated;
 grant select on public.tenant_invitations to authenticated;
 grant all on public.tenant_invitations to service_role;
 create policy tenant_invitations_admin_select on public.tenant_invitations
