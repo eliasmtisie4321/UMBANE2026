@@ -31,7 +31,7 @@ export const CUSTOMER_STATUSES: Array<{ value: CustomerStatus; label: string }> 
 export interface Customer {
   id: string
   /** Auth profile linked to the customer's tenant portal, if activated. */
-  profileId: string | null
+  profileId?: string | null
   name: string
   email: string | null
   phone: string | null
