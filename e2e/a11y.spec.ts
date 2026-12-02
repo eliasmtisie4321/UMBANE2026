@@ -24,6 +24,11 @@ const PAGES: Array<[string, Role | undefined, string]> = [
   ['/marketing', 'manager', 'Marketing'],
   ['/calendar', 'staff', 'Calendar'],
   ['/account/security', 'client', 'password'],
+  ['/electricity/supply-groups', 'manager', 'Supply Groups'],
+  ['/electricity/tariffs', 'manager', 'Tariffs'],
+  ['/electricity/tariffs/new', 'manager', 'Add Tariff'],
+  ['/employee/dashboard', 'staff', 'Welcome'],
+  ['/tenant/buy-electricity', 'client', 'Not available yet'],
 ]
 
 async function violations(page: Page) {

@@ -1,5 +1,11 @@
 # Prepaid utility vending
 
+> **Superseded (December 2026).** The demo endpoint `/api/utility/vend` and its `utility_*` tables
+> (migration `20261202000001`) were removed: that migration was never applied to production and
+> duplicated the existing meters table. Supply groups, tariffs and occupancy now live on
+> `electricity_meters` (see `docs/ELECTRICITY.md`), and vending returns in Phase 3 as provider
+> adapters that never simulate a successful vend. The design notes below are kept for reference.
+
 ## Current release: demo mode only
 
 Umbane currently runs a **simulated vending flow**. It validates the meter and tariff, calculates the estimated units, records a transaction and returns a clearly labelled `DEMO-...` voucher reference.

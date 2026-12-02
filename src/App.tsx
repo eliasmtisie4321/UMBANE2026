@@ -128,6 +128,14 @@ const NewEmployeeScreen = lazyScreen(() =>
   import('@/screens/team/EmployeeFormScreen').then((m) => ({ default: m.NewEmployeeScreen })),
 )
 const TeamScreen = lazyScreen(() => import('@/screens/team/TeamScreen'))
+const SupplyGroupsScreen = lazyScreen(() => import('@/screens/electricity/SupplyGroupsScreen'))
+const TariffsScreen = lazyScreen(() => import('@/screens/electricity/TariffsScreen'))
+const NewTariffScreen = lazyScreen(() =>
+  import('@/screens/electricity/TariffFormScreen').then((m) => ({ default: m.NewTariffScreen })),
+)
+const EditTariffScreen = lazyScreen(() =>
+  import('@/screens/electricity/TariffFormScreen').then((m) => ({ default: m.EditTariffScreen })),
+)
 const PropertyDetailScreen = lazyScreen(() => import('@/screens/properties/PropertyDetailScreen'))
 const EditPropertyScreen = lazyScreen(() =>
   import('@/screens/properties/PropertyFormScreen').then((m) => ({
@@ -143,6 +151,8 @@ const BUILT = [
   '/customers',
   '/properties',
   '/electricity-meters',
+  '/electricity/supply-groups',
+  '/electricity/tariffs',
   '/leads',
   '/sales-orders',
   '/invoices',
@@ -177,6 +187,10 @@ const CRM_PAGES: [string, ReactElement][] = [
   ['/electricity-meters/readings/new', <RecordReadingScreen />],
   ['/electricity-meters/:id', <MeterDetailScreen />],
   ['/electricity-meters/:id/edit', <EditMeterScreen />],
+  ['/electricity/supply-groups', <SupplyGroupsScreen />],
+  ['/electricity/tariffs', <TariffsScreen />],
+  ['/electricity/tariffs/new', <NewTariffScreen />],
+  ['/electricity/tariffs/:id', <EditTariffScreen />],
   ['/leads', <LeadsScreen />],
   ['/leads/new', <NewLeadScreen />],
   ['/leads/:id', <LeadDetailScreen />],

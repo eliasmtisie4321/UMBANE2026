@@ -215,7 +215,6 @@ const MIGRATIONS = [
   ['20261130000016 rate limits', 'api_rate_limits?select=key&limit=0'],
   ['20261201000017 integrations', 'integrations?select=id&limit=0'],
   ['20261202000018 search and calendar', 'calendar_events?select=id&limit=0'],
-  ['20261202000001 prepaid utility vending', 'utility_meters?select=id&limit=0'],
   // The publication migration changes Realtime delivery for the existing notifications table.
   ['20261202000002 notification realtime', 'notifications?select=id&limit=0'],
   // ['20261202000003 tenant account linking'] is checked through the RPC's expected anonymous denial.
@@ -243,6 +242,7 @@ const MIGRATIONS = [
       }),
     },
   ],
+  ['20261203000021 supply groups, tariffs and occupancies', 'meter_occupancies?select=id&limit=0'],
 ]
 
 const rest = (path, init = {}) =>
