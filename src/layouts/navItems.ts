@@ -36,6 +36,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/electricity-meters', label: 'Electricity & Meters', icon: Gauge },
   { to: '/electricity/supply-groups', label: 'Supply Groups', icon: KeyRound },
   { to: '/electricity/tariffs', label: 'Tariffs', icon: Tags },
+  { to: '/electricity/purchases', label: 'Prepaid Transactions', icon: Zap },
   { to: '/leads', label: 'Leads', icon: UserSearch },
   { to: '/sales-orders', label: 'Sales & Orders', icon: ShoppingBag },
   { to: '/invoices', label: 'Invoices', icon: Receipt },

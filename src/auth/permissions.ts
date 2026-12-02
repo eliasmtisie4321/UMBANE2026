@@ -18,6 +18,8 @@ const CLIENT_ALLOWED = [
   '/',
   '/properties',
   '/electricity-meters',
+  '/electricity/buy',
+  '/electricity/purchases',
   '/sales-orders',
   '/invoices',
   '/support-tickets',
@@ -53,6 +55,7 @@ const CLIENT_NAV_LABELS: Record<string, string> = {
   '/': 'Home',
   '/properties': 'My Properties',
   '/electricity-meters': 'Electricity',
+  '/electricity/purchases': 'My Tokens',
   '/sales-orders': 'Purchases & Orders',
   '/support-tickets': 'Complaints & Support',
 }

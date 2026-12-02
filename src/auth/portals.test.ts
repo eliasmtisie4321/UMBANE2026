@@ -27,9 +27,9 @@ describe('portal addresses and CRM pages', () => {
     expect(toCrmPath('/tenant/profile')).toBe('/account/security')
   })
 
-  it('marks pages from a later phase, and knows nothing of other addresses', () => {
-    expect(toCrmPath('/tenant/buy-electricity')).toBeNull()
-    expect(toCrmPath('/tenant/tokens')).toBeNull()
+  it('maps the buying pages, and knows nothing of other addresses', () => {
+    expect(toCrmPath('/tenant/buy-electricity')).toBe('/electricity/buy')
+    expect(toCrmPath('/tenant/tokens')).toBe('/electricity/purchases')
     expect(toCrmPath('/tenant/settings')).toBeUndefined()
     expect(toCrmPath('/employee/reports')).toBeUndefined()
   })

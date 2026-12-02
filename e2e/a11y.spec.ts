@@ -29,6 +29,8 @@ const PAGES: Array<[string, Role | undefined, string]> = [
   ['/electricity/tariffs/new', 'manager', 'Add Tariff'],
   ['/employee/dashboard', 'staff', 'Welcome'],
   ['/tenant/buy-electricity', 'client', 'Not available yet'],
+  ['/tenant/tokens', 'client', 'My Tokens'],
+  ['/electricity/purchases', 'manager', 'Prepaid Transactions'],
 ]
 
 async function violations(page: Page) {
