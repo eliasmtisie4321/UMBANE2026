@@ -151,12 +151,14 @@ function TaskBody({
               {t.description || 'No description.'}
             </p>
           </Panel>
-          <TaskUpdatesPanel
-            taskId={t.id}
-            canPost={can.post}
-            version={version}
-            onPosted={onChanged}
-          />
+          <div id="task-updates">
+            <TaskUpdatesPanel
+              taskId={t.id}
+              canPost={can.post}
+              version={version}
+              onPosted={onChanged}
+            />
+          </div>
           <FilesPanel
             title="Proof of work"
             source={{
