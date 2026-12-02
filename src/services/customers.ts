@@ -22,6 +22,7 @@ const str = (v: unknown): string | null => (v === null || v === undefined ? null
 function fromRow(r: Row): Customer {
   return {
     id: String(r.id),
+    profileId: str(r.profile_id),
     name: String(r.name),
     email: str(r.email),
     phone: str(r.phone),
