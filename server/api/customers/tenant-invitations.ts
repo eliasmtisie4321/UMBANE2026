@@ -260,7 +260,7 @@ export function createTenantInvitationsHandler(deps: Deps) {
         send_count: 0,
       }
       const delivery = await deliverInvitation(db, deps.config(env, db), invitation, generated.link, caller.id)
-      return json({ state: delivery.state, invitationId: invitation.id, ...delivery })
+      return json({ ...delivery, invitationId: invitation.id })
     }
 
     const invitationId = String(body.invitationId ?? '')
@@ -321,7 +321,7 @@ export function createTenantInvitationsHandler(deps: Deps) {
       generated.link,
       caller.id,
     )
-    return json({ state: delivery.state, invitationId: invitation.id, ...delivery })
+    return json({ ...delivery, invitationId: invitation.id })
   }
 }
 
