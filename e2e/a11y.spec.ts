@@ -81,7 +81,7 @@ test('placeholder text meets WCAG AA contrast on the search field', async ({ pag
 
   const contrast = await search.evaluate((element) => {
     const parse = (value: string) => {
-      const channels = value.match(/[\\d.]+/g)?.slice(0, 3).map(Number)
+      const channels = value.match(/[0-9.]+/g)?.slice(0, 3).map(Number)
       if (!channels || channels.length !== 3) throw new Error(`Unexpected CSS colour: ${value}`)
       return channels.map((channel) => {
         const normalized = channel / 255
