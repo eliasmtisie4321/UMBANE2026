@@ -125,7 +125,8 @@ describe('credentials encryption', () => {
 
   it('refuses text that was changed, moved to another connection or made with another key', () => {
     const text = encryptSecrets({ apiKey: 'k' }, KEY, INTEG)
-    const flipped = text.slice(0, -4) + (text.endsWith('A') ? 'B' : 'A') + text.slice(-3)
+    const i = text.length - 4
+    const flipped = text.slice(0, i) + (text[i] === 'A' ? 'B' : 'A') + text.slice(i + 1)
     expect(() => decryptSecrets(flipped, KEY, INTEG)).toThrow()
     expect(() => decryptSecrets(text, KEY, 'another-integration')).toThrow()
     expect(() => decryptSecrets(text, randomBytes(32), INTEG)).toThrow()
