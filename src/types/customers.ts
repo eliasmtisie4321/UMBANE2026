@@ -30,6 +30,8 @@ export const CUSTOMER_STATUSES: Array<{ value: CustomerStatus; label: string }> 
 /** A customer as stored. Optional details are null, never empty strings. */
 export interface Customer {
   id: string
+  /** Auth profile linked to the customer's tenant portal, if activated. */
+  profileId: string | null
   name: string
   email: string | null
   phone: string | null
@@ -52,7 +54,7 @@ export interface Customer {
   erasedAt?: string | null
 }
 
-export type CustomerInput = Omit<Customer, 'id' | 'createdAt' | 'updatedAt'>
+export type CustomerInput = Omit<Customer, 'id' | 'profileId' | 'createdAt' | 'updatedAt'>
 
 export interface CustomerListItem {
   id: string
