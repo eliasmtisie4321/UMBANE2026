@@ -1,4 +1,4 @@
-import { X, Zap } from 'lucide-react'
+import { ExternalLink, X, Zap } from 'lucide-react'
 import { cn } from '@/components/ui/cn'
 import { NAV_ITEMS, type NavItem } from './navItems'
 
@@ -90,6 +90,19 @@ export function Sidebar({
             )
           })}
         </nav>
+        <div className="mt-auto border-t border-outline-variant/70 p-3">
+          <a
+            href="https://umbaneinnovation.co.za/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit Umbane Innovation website (opens in a new tab)"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-label-md font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary"
+          >
+            <ExternalLink size={18} aria-hidden="true" />
+            Visit Website
+            <ExternalLink size={14} className="ml-auto" aria-hidden="true" />
+          </a>
+        </div>
       </aside>
     </>
   )
