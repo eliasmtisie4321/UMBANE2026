@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link2, Mail, RefreshCw, UserPlus } from 'lucide-react'
+import { Link2, RefreshCw, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui'
 import {
   getTenantInvitation,
