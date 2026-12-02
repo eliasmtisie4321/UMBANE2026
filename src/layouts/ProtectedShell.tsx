@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/useAuth'
 import { FullPageSpinner } from '@/components/FullPageSpinner'
 import { Spinner } from '@/components/ui/Spinner'
 import { useResource } from '@/hooks/useResource'
+import { useNotificationAlerts } from '@/hooks/useNotificationAlerts'
 import { flushNotificationEmails, getUnreadCount } from '@/services/notifications'
 import { ROLE_LABEL, type Profile } from '@/types/auth'
 import ForbiddenScreen from '@/screens/ForbiddenScreen'
@@ -29,6 +30,7 @@ function SignedInShell({ profile }: { profile: Profile }) {
   const { signOut } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  useNotificationAlerts(profile.id)
   // Checked again on every page change, so the count follows what the person has read.
   const unread = useResource(() => getUnreadCount(), `unread-${location.pathname}`)
   // Sends queued notification emails within minutes while anyone is signed in (at most once a
