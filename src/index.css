@@ -28,6 +28,8 @@
   --color-on-surface: #1a1b21;
   --color-on-surface-variant: #434752;
   --color-outline: #737783;
+  /* Dedicated placeholder ink: >= 4.5:1 on white and the pale search surface. */
+  --color-placeholder: #626874;
   --color-outline-variant: #d5dceb;
   --color-success: #15803d;
   --color-on-success: #ffffff;
