@@ -218,6 +218,7 @@ const MIGRATIONS = [
   ['20261202000001 prepaid utility vending', 'utility_meters?select=id&limit=0'],
   // The publication migration changes Realtime delivery for the existing notifications table.
   ['20261202000002 notification realtime', 'notifications?select=id&limit=0'],
+  // ['20261202000003 tenant account linking'] is checked through the RPC's expected anonymous denial.
   [
     '20261202000003 tenant account linking',
     'rpc/link_customer_portal_account',
