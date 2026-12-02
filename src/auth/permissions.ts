@@ -5,7 +5,15 @@ import type { UserRole } from '@/types/auth'
  * Frontend mirror of docs/PERMISSIONS.md, used only to decide which links and pages to show.
  * The database (Row Level Security) is the real enforcement; never rely on this for security.
  */
-const STAFF_BLOCKED = ['/reports', '/automations', '/settings', '/team', '/marketing']
+// Supply groups and tariffs (/electricity) are managed by managers and administrators.
+const STAFF_BLOCKED = [
+  '/reports',
+  '/automations',
+  '/settings',
+  '/team',
+  '/marketing',
+  '/electricity',
+]
 const CLIENT_ALLOWED = [
   '/',
   '/properties',

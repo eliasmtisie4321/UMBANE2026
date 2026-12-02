@@ -9,6 +9,8 @@ import { DetailList } from '@/components/data/DetailList'
 import { PageHeader } from '@/components/data/PageHeader'
 import { Pagination } from '@/components/data/Pagination'
 import { StatusBadge } from '@/components/data/StatusBadge'
+import { MeterSupplyPanel } from '@/components/electricity/MeterSupplyPanel'
+import { OccupancyPanel } from '@/components/electricity/OccupancyPanel'
 import { ConsumptionPanel } from '@/components/meters/ConsumptionPanel'
 import { MaintenanceDialog } from '@/components/meters/MaintenanceDialog'
 import { EstimateBadge, FlagBadge } from '@/components/meters/MeterBadges'
@@ -176,6 +178,13 @@ function DetailBody({
             ]}
           />
         </Panel>
+
+        {role !== 'client' && (
+          <>
+            <MeterSupplyPanel meterId={meter.id} canEdit={canDelete} />
+            <OccupancyPanel meterId={meter.id} propertyId={meter.propertyId} canEdit={canDelete} />
+          </>
+        )}
 
         <ConsumptionPanel
           load={() => getMeterConsumption(meter.id, 12)}
