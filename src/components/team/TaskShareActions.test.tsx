@@ -14,7 +14,7 @@ describe('task sharing', () => {
       `https://wa.me/?text=${encodeURIComponent(`Umbane task: Inspect meter (TSK-0012)\nOpen securely in Umbane: ${taskUrl}`)}`,
     )
     expect(whatsapp).toHaveAttribute('target', '_blank')
-    expect(email).toHaveAttribute('href', expect.stringContaining('mailto:?subject='))
+    expect(email.getAttribute('href')).toContain('mailto:?subject=')
     expect(email.getAttribute('href')).toContain(encodeURIComponent(taskUrl))
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
