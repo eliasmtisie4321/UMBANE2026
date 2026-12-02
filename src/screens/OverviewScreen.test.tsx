@@ -192,7 +192,7 @@ describe('business overview (staff and above)', () => {
     expect(screen.queryByRole('region', { name: 'Recent activity' })).toBeNull()
     expect(tasks.listTasks).toHaveBeenCalledWith(
       { search: '', sort: 'due_date', ascending: true, page: 1, pageSize: 100 },
-      { status: 'active', category: '', priority: '', assignee: 'test-user-id' },
+      { status: 'active', category: '', priority: '', assignee: 'u1' },
     )
     expect(s.getRecentActivity).not.toHaveBeenCalled()
   })
