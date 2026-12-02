@@ -18,6 +18,7 @@ function unitsFor(amount: number, tariff: Tariff, blocks: Block[]) {
   let units = 0
   let previousLimit = 0
   for (const block of blocks) {
+    if (block.rate <= 0) throw new Error('invalid_tariff_block_rate')
     const capacity = block.units_up_to === null ? Infinity : block.units_up_to - previousLimit
     const affordable = Math.min(capacity, remaining / block.rate)
     units += affordable
@@ -25,13 +26,16 @@ function unitsFor(amount: number, tariff: Tariff, blocks: Block[]) {
     if (block.units_up_to !== null) previousLimit = block.units_up_to
     if (remaining <= 0.000001) break
   }
+  if (remaining > 0.000001) throw new Error('tariff_blocks_incomplete')
   return Number(units.toFixed(3))
 }
 
 /**
  * POST /api/utility/vend
- * This route deliberately refuses to vend until an accredited gateway adapter and token
- * encryption key are configured. STS token generation is never implemented in Umbane.
+ *
+ * DEMO ONLY: records a simulated vending transaction and returns a clearly labelled,
+ * non-redeemable demo voucher reference. It does not contact a provider or generate an STS token.
+ * Replace the demo adapter only after Umbane has its SGC and the required STS authorisation.
  */
 export async function POST(request: Request) {
   const env = readEnv()
@@ -56,7 +60,7 @@ export async function POST(request: Request) {
     return json({ error: 'forbidden' }, 403)
 
   const meterQuery = await db.from('utility_meters').select(
-    'id,business_id,customer_id,meter_number,meter_type,sgc,key_revision_number,tariff_index,status'
+    'id,business_id,customer_id,meter_number,meter_type,status'
   ).eq('business_id', caller.businessId).eq('meter_number', meterNumber).maybeSingle()
   const meter = meterQuery.data
   if (meterQuery.error || !meter) return json({ error: 'meter_not_found' }, 404)
@@ -65,6 +69,24 @@ export async function POST(request: Request) {
     const customer = await db.from('customers').select('id').eq('id', meter.customer_id)
       .eq('profile_id', caller.id).maybeSingle()
     if (!customer.data) return json({ error: 'forbidden' }, 403)
+  }
+
+  // Idempotency is checked before calculation so a repeated client request cannot create
+  // another demo sale. A key cannot be reused for a different meter or amount.
+  const existing = await db.from('utility_vend_transactions')
+    .select('id,meter_id,requested_amount,status,units,unit_label,provider_reference')
+    .eq('business_id', caller.businessId).eq('idempotency_key', idempotencyKey).maybeSingle()
+  if (existing.data) {
+    if (existing.data.meter_id !== meter.id ||
+        Number(existing.data.requested_amount) !== money(amount))
+      return json({ error: 'idempotency_key_conflict' }, 409)
+    return json({
+      mode: 'demo', simulated: true, redeemable: false,
+      transactionId: existing.data.id, status: existing.data.status,
+      demoVoucher: existing.data.provider_reference,
+      units: existing.data.units, unit: existing.data.unit_label,
+      message: 'Demo only. This reference is not an STS token and cannot be loaded onto a meter.',
+    })
   }
 
   const assignment = await db.from('utility_meter_tariffs').select('tariff_id')
@@ -83,7 +105,7 @@ export async function POST(request: Request) {
   if (blockResult.error) return json({ error: 'tariff_unavailable' }, 500)
   const blocks = (blockResult.data ?? []) as Block[]
 
-  const debtsResult = await db.from('utility_debts').select('id,outstanding_amount,recovery_percent')
+  const debtsResult = await db.from('utility_debts').select('outstanding_amount,recovery_percent')
     .eq('business_id', caller.businessId).eq('meter_id', meter.id).eq('status', 'open')
     .gt('outstanding_amount', 0)
   if (debtsResult.error) return json({ error: 'debt_lookup_failed' }, 500)
@@ -103,30 +125,74 @@ export async function POST(request: Request) {
   try { units = unitsFor(vendableAmount, tariff, blocks) }
   catch (error) { return json({ error: (error as Error).message }, 409) }
 
-  // A real vend is a financial commitment. Do not create a pending vend or call a guessed API
-  // contract until the accredited provider's protocol, idempotency and reconciliation rules exist.
-  const gatewayUrl = process.env.STS_VENDING_GATEWAY_URL
-  const gatewayKey = process.env.STS_VENDING_GATEWAY_KEY
-  const tokenEncryptionKey = process.env.STS_TOKEN_ENCRYPTION_KEY
-  if (!gatewayUrl || !gatewayKey || !tokenEncryptionKey) {
-    return json({
-      error: 'vending_provider_not_configured',
-      message: 'Meter and tariff validated. Configure an accredited STS gateway adapter and token encryption key before vending.',
-      calculation: {
-        requestedAmount: money(amount), debtRecovery, fixedCharge, vatAmount: vat,
-        vendableAmount, estimatedUnits: units, unit: meter.meter_type === 'electricity' ? 'kWh' : 'kL',
-      },
-    }, 503)
+  const channel = role === 'client' ? 'customer_portal'
+    : role === 'administrator' || role === 'manager' ? 'admin' : 'cashier'
+  const transactionInsert = await db.from('utility_vend_transactions').insert({
+    business_id: caller.businessId,
+    idempotency_key: idempotencyKey,
+    meter_id: meter.id,
+    customer_id: meter.customer_id,
+    initiated_by: caller.id,
+    channel,
+    requested_amount: money(amount),
+    vat_amount: vat,
+    fixed_charge: fixedCharge,
+    debt_recovery: debtRecovery,
+    vendable_amount: vendableAmount,
+    units,
+    unit_label: meter.meter_type === 'electricity' ? 'kWh' : 'kL',
+    tariff_snapshot: { ...tariff, blocks, demo: true },
+    status: 'processing',
+  }).select('id').single()
+
+  if (transactionInsert.error || !transactionInsert.data) {
+    // A concurrent retry may have won the unique idempotency constraint.
+    const raced = await db.from('utility_vend_transactions')
+      .select('id,meter_id,requested_amount,status,units,unit_label,provider_reference')
+      .eq('business_id', caller.businessId).eq('idempotency_key', idempotencyKey).maybeSingle()
+    if (raced.data && raced.data.meter_id === meter.id &&
+        Number(raced.data.requested_amount) === money(amount)) {
+      return json({
+        mode: 'demo', simulated: true, redeemable: false,
+        transactionId: raced.data.id, status: raced.data.status,
+        demoVoucher: raced.data.provider_reference, units: raced.data.units, unit: raced.data.unit_label,
+        message: 'Demo only. This reference is not an STS token and cannot be loaded onto a meter.',
+      })
+    }
+    return json({ error: 'transaction_create_failed' }, 500)
   }
-  // Provider-specific request/response mapping must be implemented from the selected gateway's
-  // official API specification. Never POST an assumed schema to a live vending provider.
-  if (Buffer.from(tokenEncryptionKey, 'base64').length !== 32) {
-    return json({ error: 'invalid_token_encryption_key' }, 503)
-  }
+
+  const transactionId = transactionInsert.data.id as string
+  const demoVoucher = `DEMO-${transactionId.replace(/-/g, '').slice(0, 12).toUpperCase()}`
+  const completed = await db.from('utility_vend_transactions').update({
+    status: 'succeeded',
+    provider_reference: demoVoucher,
+    completed_at: new Date().toISOString(),
+  }).eq('id', transactionId).eq('business_id', caller.businessId)
+  if (completed.error) return json({ error: 'demo_transaction_update_failed', transactionId }, 500)
+
+  await db.from('utility_vend_audit_logs').insert({
+    business_id: caller.businessId,
+    transaction_id: transactionId,
+    actor_id: caller.id,
+    action: 'vend_succeeded',
+    details: { mode: 'demo', simulated: true, redeemable: false },
+  })
+
   return json({
-    error: 'gateway_adapter_required',
-    message: 'The gateway credentials exist, but the provider-specific accredited adapter has not been installed.',
-    calculation: { requestedAmount: money(amount), debtRecovery, fixedCharge, vatAmount: vat,
-      vendableAmount, estimatedUnits: units, unit: meter.meter_type === 'electricity' ? 'kWh' : 'kL' },
-  }, 503)
+    mode: 'demo',
+    simulated: true,
+    redeemable: false,
+    transactionId,
+    status: 'succeeded',
+    demoVoucher,
+    requestedAmount: money(amount),
+    debtRecovery,
+    fixedCharge,
+    vatAmount: vat,
+    vendableAmount,
+    units,
+    unit: meter.meter_type === 'electricity' ? 'kWh' : 'kL',
+    message: 'Demo transaction completed. This reference is not an STS token and cannot be loaded onto a meter.',
+  })
 }
