@@ -300,7 +300,7 @@ export function createTenantInvitationsHandler(deps: Deps) {
     if (action === 'link') {
       await db.from('tenant_invitations').update({
         auth_user_id: generated.userId,
-        expires_at: new Date(Date.now() + WEEK_MS).toISOString(),
+        expires_at: new Date(Date.now() + LINK_TTL_MS).toISOString(),
       }).eq('id', invitation.id)
       return json({ state: 'link', link: generated.link })
     }
