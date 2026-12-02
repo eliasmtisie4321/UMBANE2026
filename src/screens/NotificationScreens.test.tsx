@@ -107,7 +107,7 @@ describe('notification settings', () => {
     open('/notifications/settings', 'client')
     await screen.findByRole('checkbox', { name: 'Support tickets by email' })
     expect(screen.queryByRole('checkbox', { name: 'Invoices by email' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('checkbox')).toHaveLength(4)
+    expect(screen.getAllByRole('checkbox')).toHaveLength(5) // includes the instant-alert sound toggle
   })
 
   it('shows a failure to save', async () => {

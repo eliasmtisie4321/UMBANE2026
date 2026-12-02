@@ -216,6 +216,8 @@ const MIGRATIONS = [
   ['20261201000017 integrations', 'integrations?select=id&limit=0'],
   ['20261202000018 search and calendar', 'calendar_events?select=id&limit=0'],
   ['20261202000001 prepaid utility vending', 'utility_meters?select=id&limit=0'],
+  // The publication migration changes Realtime delivery for the existing notifications table.
+  ['20261202000002 notification realtime', 'notifications?select=id&limit=0'],
   ['20261203000019 access request approval', 'rpc/review_access_request?p_request_id=00000000-0000-4000-8000-000000000000&p_admin_id=00000000-0000-4000-8000-000000000000&p_action=decline'],
 ]
 
