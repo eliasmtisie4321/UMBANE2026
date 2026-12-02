@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
+import { landingFor, PORTAL_LOGIN, PORTAL_NAME, type Portal } from '@/auth/portals'
 import { useAuth } from '@/auth/useAuth'
 import { FullPageSpinner } from '@/components/FullPageSpinner'
 import { Button, Input } from '@/components/ui'
@@ -22,10 +23,22 @@ const aside = (
   </div>
 )
 
-export default function LoginScreen() {
+const HEADING: Record<Portal, string> = {
+  admin: 'Sign In',
+  employee: 'Employee Sign In',
+  tenant: 'Tenant Sign In',
+}
+const INTRO: Record<Portal, string> = {
+  admin: 'Enter your workspace credentials to continue.',
+  employee: 'Sign in to see your tasks, meters and customer complaints.',
+  tenant: 'Sign in to see your property, electricity and support requests.',
+}
+
+/** One sign-in page per portal; whichever is used, people land in the portal their role belongs to. */
+export default function LoginScreen({ portal = 'admin' }: { portal?: Portal }) {
   const auth = useAuth()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/'
+  const from = (location.state as { from?: string } | null)?.from ?? null
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -35,7 +48,8 @@ export default function LoginScreen() {
   const [submitting, setSubmitting] = useState(false)
 
   if (auth.status === 'loading') return <FullPageSpinner />
-  if (auth.status === 'authenticated' && auth.profile) return <Navigate to={from} replace />
+  if (auth.status === 'authenticated' && auth.profile)
+    return <Navigate to={landingFor(auth.profile.role, from)} replace />
 
   const notice =
     auth.configError ??
@@ -62,12 +76,10 @@ export default function LoginScreen() {
     <AuthLayout aside={aside}>
       <header className="mb-6 flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-headline-md font-semibold text-on-surface">Sign In</h1>
+          <h1 className="text-headline-md font-semibold text-on-surface">{HEADING[portal]}</h1>
           <span className="h-1 w-8 rounded-full bg-tertiary" aria-hidden="true" />
         </div>
-        <p className="text-body-md text-on-surface-variant">
-          Enter your workspace credentials to continue.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{INTRO[portal]}</p>
       </header>
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
@@ -148,6 +160,19 @@ export default function LoginScreen() {
           Create Account
         </Link>
       </form>
+      <nav aria-label="Other portals" className="mt-6 flex flex-col gap-1 text-center text-body-sm">
+        {(['admin', 'employee', 'tenant'] as const)
+          .filter((p) => p !== portal)
+          .map((p) => (
+            <Link
+              key={p}
+              to={PORTAL_LOGIN[p]}
+              className="text-label-md font-medium text-secondary hover:text-primary"
+            >
+              {PORTAL_NAME[p]} sign-in
+            </Link>
+          ))}
+      </nav>
     </AuthLayout>
   )
 }

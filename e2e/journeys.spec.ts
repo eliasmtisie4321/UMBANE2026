@@ -60,12 +60,40 @@ test.describe('roles', () => {
   test('a client sees only their own areas', async ({ page }) => {
     await mockBackend(page, { role: 'client' })
     await page.goto('/')
+    await expect(page).toHaveURL(/\/tenant\/dashboard$/)
     const nav = page.getByRole('navigation')
-    await expect(nav.getByRole('link', { name: 'Complaints & Support' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Report a Problem' })).toBeVisible()
     await expect(nav.getByRole('link', { name: 'Customers' })).toHaveCount(0)
     await expect(nav.getByRole('link', { name: 'Settings' })).toHaveCount(0)
     await page.goto('/customers')
     await expect(page.getByText('You do not have access to this page')).toBeVisible()
+  })
+})
+
+test.describe('portals', () => {
+  test('staff sign in at the employee portal and land on their own dashboard', async ({ page }) => {
+    await mockBackend(page, { role: 'staff' })
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/employee\/dashboard$/)
+    const nav = page.getByRole('navigation')
+    await expect(nav.getByRole('link', { name: 'My Tasks' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Settings' })).toHaveCount(0)
+  })
+
+  test('each portal has its own sign-in page', async ({ page }) => {
+    await mockBackend(page)
+    await page.goto('/tenant/electricity')
+    await expect(page).toHaveURL(/\/tenant\/login$/)
+    await expect(page.getByRole('heading', { name: 'Tenant Sign In' })).toBeVisible()
+    await page.goto('/employee/tasks')
+    await expect(page).toHaveURL(/\/employee\/login$/)
+    await expect(page.getByRole('heading', { name: 'Employee Sign In' })).toBeVisible()
+  })
+
+  test('a tenant cannot reach the employee portal by typing its address', async ({ page }) => {
+    await mockBackend(page, { role: 'client' })
+    await page.goto('/employee/tasks')
+    await expect(page).toHaveURL(/\/tenant\/dashboard$/)
   })
 })
 

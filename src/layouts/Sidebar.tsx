@@ -8,6 +8,8 @@ interface SidebarProps {
   onClose: () => void
   onNavigate?: (to: string) => void
   navItems?: NavItem[]
+  /** Badge beside the logo: which portal this is (CRM for the administrator portal). */
+  badge?: string
 }
 
 export function Sidebar({
@@ -16,6 +18,7 @@ export function Sidebar({
   onClose,
   onNavigate,
   navItems = NAV_ITEMS,
+  badge = 'CRM',
 }: SidebarProps) {
   return (
     <>
@@ -41,7 +44,7 @@ export function Sidebar({
             </span>
             <span className="text-title-lg font-semibold text-primary">Umbane</span>
             <span className="rounded-sm bg-tertiary-container px-1.5 py-0.5 text-label-sm text-on-tertiary-container">
-              CRM
+              {badge}
             </span>
           </span>
           <button

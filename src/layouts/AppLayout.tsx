@@ -14,6 +14,8 @@ interface AppLayoutProps {
   unread?: number
   /** The signed-in person's role: what search and Quick Add offer. */
   role?: UserRole
+  /** Sidebar badge naming the portal. */
+  portalBadge?: string
   children: ReactNode
 }
 
@@ -27,6 +29,7 @@ export function AppLayout({
   roleLabel,
   unread,
   role,
+  portalBadge,
   children,
 }: AppLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -35,6 +38,7 @@ export function AppLayout({
       <Sidebar
         currentPath={currentPath}
         navItems={navItems}
+        badge={portalBadge}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onNavigate={(to) => {
