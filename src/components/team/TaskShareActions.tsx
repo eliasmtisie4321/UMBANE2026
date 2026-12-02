@@ -1,4 +1,4 @@
-import { Copy, Mail, MessageCircle, Share2 } from 'lucide-react'
+import { Copy, Mail, MessageCircle, MessagesSquare, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui'
 import { secondaryLink } from '@/components/data/linkStyles'
@@ -46,6 +46,9 @@ export function TaskShareActions({ taskId, title, reference }: TaskShareActionsP
       <Button variant="secondary" onClick={() => void shareFromDevice()}>
         <Share2 size={16} aria-hidden="true" /> Share
       </Button>
+      <a className={secondaryLink} href="#task-updates">
+        <MessagesSquare size={16} aria-hidden="true" /> In Umbane
+      </a>
       <a className={secondaryLink} href={whatsapp} target="_blank" rel="noreferrer">
         <MessageCircle size={16} aria-hidden="true" /> WhatsApp
       </a>
