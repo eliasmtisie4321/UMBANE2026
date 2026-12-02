@@ -2,6 +2,7 @@ import { Building2, Gauge, PackageMinus, Receipt, Ticket, Users } from 'lucide-r
 import { useState } from 'react'
 import { useAuth } from '@/auth/useAuth'
 import EmployeeWorkspace from '@/screens/EmployeeWorkspace'
+import TenantWorkspace from '@/screens/TenantWorkspace'
 import {
   LowStockPanel,
   RecentActivityPanel,
@@ -129,6 +130,7 @@ function ClientOverview() {
       <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <RecentInvoicesPanel />
       </div>
+      <TenantWorkspace />
     </>
   )
 }
