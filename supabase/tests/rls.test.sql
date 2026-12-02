@@ -2023,4 +2023,70 @@ update public.access_requests set status = 'approved' where email = 'lerato@exam
 select pg_temp.expect((select status from public.access_requests where email = 'lerato@example.co.za') = 'approved', 'manager can approve a request');
 select pg_temp.expect_error($$insert into public.access_requests (business_id, full_name, email) values ('11111111-0000-0000-0000-000000000001', 'Manager Insert', 'm@example.co.za')$$, 'nobody can insert requests directly, even managers');
 
+
+-- Tenant account invitations: Auth confirmation creates the client profile and links the customer.
+select pg_temp.as_owner();
+insert into public.customers (id, business_id, name, email, status)
+values (
+  'c1000000-0000-0000-0000-000000000003',
+  '11111111-0000-0000-0000-000000000001',
+  'Nomsa Tenant',
+  'nomsa.tenant@example.test',
+  'active'
+);
+insert into auth.users (id, email, email_confirmed_at, created_at, updated_at)
+values (
+  'e5000000-0000-0000-0000-000000000001',
+  'nomsa.tenant@example.test',
+  null,
+  now(),
+  now()
+);
+set local role service_role;
+select pg_temp.expect(
+  public.create_tenant_invitation(
+    'c1000000-0000-0000-0000-000000000003',
+    'e5000000-0000-0000-0000-000000000001',
+    'a1000000-0000-0000-0000-000000000001'
+  )->>'state' = 'invited',
+  'administrator server workflow creates a pending tenant invitation'
+);
+reset role;
+select pg_temp.expect(
+  exists (
+    select 1 from public.tenant_invitations
+    where email = 'nomsa.tenant@example.test' and status = 'pending'
+  ),
+  'tenant invitation remains pending until the email is confirmed'
+);
+select pg_temp.expect(
+  not exists (select 1 from public.profiles where id = 'e5000000-0000-0000-0000-000000000001'),
+  'unconfirmed invitees do not receive an active tenant profile'
+);
+select pg_temp.as_user('a3000000-0000-0000-0000-000000000001');
+select pg_temp.expect((select count(*) from public.tenant_invitations) = 0, 'staff cannot read tenant invitations');
+select pg_temp.expect_error(
+  $select public.create_tenant_invitation('c1000000-0000-0000-0000-000000000003', 'e5000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001')$,
+  'authenticated staff cannot call the service-role tenant provisioning function'
+);
+select pg_temp.as_owner();
+select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claims', '', true);
+update auth.users
+set email_confirmed_at = now(), updated_at = now()
+where id = 'e5000000-0000-0000-0000-000000000001';
+select pg_temp.expect(
+  (select role from public.profiles where id = 'e5000000-0000-0000-0000-000000000001') = 'client',
+  'confirming the invitation creates a client profile, not a staff profile'
+);
+select pg_temp.expect(
+  (select profile_id from public.customers where id = 'c1000000-0000-0000-0000-000000000003')
+    = 'e5000000-0000-0000-0000-000000000001',
+  'confirmed tenant account is linked to the exact invited customer'
+);
+select pg_temp.expect(
+  (select status from public.tenant_invitations where email = 'nomsa.tenant@example.test') = 'accepted',
+  'email confirmation marks the tenant invitation accepted'
+);
+
 rollback;
