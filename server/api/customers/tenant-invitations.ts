@@ -267,6 +267,22 @@ export function createTenantInvitationsHandler(deps: Deps) {
     if (found.error || !invitation) return json({ error: 'not_found' }, 404)
     if (invitation.status !== 'pending') return json({ error: 'closed' }, 409)
 
+    // Recover safely if the invitee confirmed their Auth email but profile creation previously
+    // failed. The database function rechecks the admin, email, business and customer ownership.
+    if (invitation.auth_user_id) {
+      const authUser = await db.auth.admin.getUserById(invitation.auth_user_id)
+      if (authUser.data?.user?.email_confirmed_at) {
+        const repaired = await db.rpc('create_tenant_invitation', {
+          p_customer_id: invitation.customer_id,
+          p_auth_user_id: invitation.auth_user_id,
+          p_admin_id: caller.id,
+        })
+        if (!repaired.error && (repaired.data as { state?: string } | null)?.state === 'linked') {
+          return json({ state: 'linked' })
+        }
+      }
+    }
+
     if (action === 'cancel') {
       await db.from('tenant_invitations').update({ status: 'cancelled' })
         .eq('id', invitation.id).eq('status', 'pending')
@@ -290,6 +306,8 @@ export function createTenantInvitationsHandler(deps: Deps) {
       return json({ state: 'link', link: generated.link })
     }
 
+    await db.from('tenant_invitations').update({ auth_user_id: generated.userId })
+      .eq('id', invitation.id)
     const delivery = await deliverInvitation(
       db,
       deps.config(env, db),
