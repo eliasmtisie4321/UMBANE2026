@@ -16,7 +16,7 @@ import {
 } from '../../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const LINK_TTL_MS = 60 * 60 * 1000
 
 interface Deps {
   env: ServerEnv
@@ -81,16 +81,9 @@ function invitationEmail(
   businessName: string,
   inviterName: string | null,
   link: string,
-  expires: Date,
 ) {
-  const until = expires.toLocaleDateString('en-ZA', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Africa/Johannesburg',
-  })
   const intro = `Hello ${invitation.full_name},\n\n${inviterName ?? 'Your administrator'} has invited you to access your customer portal for ${businessName} on Umbane CRM.`
-  const after = `This invitation is open until ${until}. The link is private and should only be used by you. If it has expired, contact ${inviterName ?? 'your administrator'} and ask for a new invitation.\n\nIf you were not expecting this invitation, you can ignore this email.`
+  const after = `This private invitation link follows the sign-in expiry configured by ${businessName} (one hour by default). If it expires, contact ${inviterName ?? 'your administrator'} and ask for a new invitation.\n\nIf you were not expecting this invitation, you can ignore this email.`
   return {
     subject: `Your ${businessName} customer portal invitation`,
     text: `${intro}\n\nAccept your invitation and set your password:\n${link}\n\n${after}`,
@@ -110,8 +103,8 @@ async function deliverInvitation(
   ])
   const businessName = (business.data as { name?: string } | null)?.name ?? 'your service provider'
   const inviterName = (inviter.data as { full_name?: string } | null)?.full_name ?? null
-  const expires = new Date(Date.now() + WEEK_MS)
-  const email = invitationEmail(invitation, businessName, inviterName, link, expires)
+  const expires = new Date(Date.now() + LINK_TTL_MS)
+  const email = invitationEmail(invitation, businessName, inviterName, link)
   const route = await routeFor(
     config.integrations ?? null,
     builtInOf(config),
@@ -256,7 +249,7 @@ export function createTenantInvitationsHandler(deps: Deps) {
         full_name: customer.name,
         status: 'pending' as const,
         delivery_status: 'pending' as const,
-        expires_at: new Date(Date.now() + WEEK_MS).toISOString(),
+        expires_at: new Date(Date.now() + LINK_TTL_MS).toISOString(),
         send_count: 0,
       }
       const delivery = await deliverInvitation(db, deps.config(env, db), invitation, generated.link, caller.id)
