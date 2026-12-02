@@ -61,7 +61,7 @@ test.describe('roles', () => {
     await mockBackend(page, { role: 'client' })
     await page.goto('/')
     const nav = page.getByRole('navigation')
-    await expect(nav.getByRole('link', { name: 'Support Tickets' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Complaints & Support' })).toBeVisible()
     await expect(nav.getByRole('link', { name: 'Customers' })).toHaveCount(0)
     await expect(nav.getByRole('link', { name: 'Settings' })).toHaveCount(0)
     await page.goto('/customers')
