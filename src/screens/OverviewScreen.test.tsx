@@ -3,8 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderAt, signedInAs } from '@/auth/authTestUtils'
 import * as svc from '@/services/dashboard'
+import * as taskSvc from '@/services/tasks'
 import { err, ok } from '@/utils/result'
 import OverviewScreen from './OverviewScreen'
+
+vi.mock('@/services/tasks', () => ({ listTasks: vi.fn() }))
 
 vi.mock('@/services/dashboard', () => ({
   getTotals: vi.fn(),
@@ -18,6 +21,7 @@ vi.mock('@/services/dashboard', () => ({
 }))
 
 const s = vi.mocked(svc)
+const tasks = vi.mocked(taskSvc)
 
 const revenue = (total: number, previousTotal: number) =>
   ok({
@@ -32,6 +36,7 @@ const revenue = (total: number, previousTotal: number) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  tasks.listTasks.mockResolvedValue(ok({ rows: [], total: 0 }))
   s.getTotals.mockResolvedValue(ok({ customers: 12, properties: 7, activeMeters: 5 }))
   s.getInvoiceSummary.mockResolvedValue(
     ok({ outstandingAmount: 550, outstandingCount: 2, overdueCount: 1 }),
@@ -182,8 +187,13 @@ describe('business overview (staff and above)', () => {
 
     vi.clearAllMocks()
     renderAt(<OverviewScreen />, signedInAs('staff'))
-    await screen.findByRole('region', { name: 'Recent payments' })
+    expect(await screen.findByRole('heading', { name: 'My Work, Test' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Recent payments' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Recent activity' })).toBeNull()
+    expect(tasks.listTasks).toHaveBeenCalledWith(
+      { search: '', sort: 'due_date', ascending: true, page: 1, pageSize: 100 },
+      { status: 'active', category: '', priority: '', assignee: 'test-user-id' },
+    )
     expect(s.getRecentActivity).not.toHaveBeenCalled()
   })
 
