@@ -229,6 +229,20 @@ const MIGRATIONS = [
     },
   ],
   ['20261203000019 access request approval', 'rpc/review_access_request?p_request_id=00000000-0000-4000-8000-000000000000&p_admin_id=00000000-0000-4000-8000-000000000000&p_action=decline'],
+  // ['20261203000020 tenant account invitations'] is checked through the RPC's expected anonymous denial.
+  [
+    '20261203000020 tenant account invitations',
+    'rpc/create_tenant_invitation',
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        p_customer_id: '00000000-0000-4000-8000-000000000000',
+        p_auth_user_id: '00000000-0000-4000-8000-000000000000',
+        p_admin_id: '00000000-0000-4000-8000-000000000000',
+      }),
+    },
+  ],
 ]
 
 const rest = (path, init = {}) =>
