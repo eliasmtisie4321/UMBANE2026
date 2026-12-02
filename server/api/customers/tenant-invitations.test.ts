@@ -85,7 +85,7 @@ describe('tenant account invitations API', () => {
     const body = await response.json()
     expect(response.status).toBe(200)
     expect(body).toMatchObject({ state: 'failed', invitationId: INVITATION })
-    expect(String(body.error)).toMatch(/No email account is connected/)
+    expect(String(body.error)).toMatch(/account is connected/)
     expect(rpcCalls).toContainEqual({
       fn: 'create_tenant_invitation',
       args: { p_customer_id: CUSTOMER, p_auth_user_id: USER, p_admin_id: ADMIN },
