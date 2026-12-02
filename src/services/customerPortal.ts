@@ -99,6 +99,7 @@ export async function tenantInvitationAction(
       if (body.error === 'customer_email_required') return failed('Add an email address to this customer first.')
       if (body.error === 'customer_inactive') return failed('Reactivate this customer before inviting them.')
       if (body.error === 'invitation_exists') return failed('An invitation already exists for this email. Resend it from this customer profile.')
+      if (body.error === 'account_conflict') return failed(typeof body.message === 'string' ? body.message : 'This email is already linked to another Umbane account.')
       if (body.error === 'closed') return failed('This invitation has already been accepted or cancelled.')
       if (body.error === 'not_configured') return failed('Tenant invitations are not configured on the server yet (APP_URL).')
       return failed(typeof body.message === 'string' ? body.message : 'The tenant invitation could not be processed.')
