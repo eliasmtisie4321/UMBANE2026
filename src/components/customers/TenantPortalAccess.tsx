@@ -82,7 +82,7 @@ export function TenantPortalAccess({ customerId, profileId, email, onLinked }: P
     await refresh()
   }
 
-  const expired = Boolean(invitation && new Date(invitation.expiresAt).getTime() <= Date.now())
+  const expired = invitation?.isExpired ?? false
   const pending = invitation?.status === 'pending'
   const accepted = invitation?.status === 'accepted'
 
