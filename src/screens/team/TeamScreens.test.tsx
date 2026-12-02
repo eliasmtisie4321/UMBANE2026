@@ -307,7 +307,7 @@ describe('team page', () => {
     open('/team', 'staff')
     expect(await screen.findByRole('heading', { name: /do not have access/i })).toBeInTheDocument()
     const nav = screen.getByRole('navigation')
-    expect(within(nav).getByRole('link', { name: 'Tasks' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'My Tasks' })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: 'Team' })).toBeNull()
   })
 })
