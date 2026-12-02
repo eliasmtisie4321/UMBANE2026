@@ -108,6 +108,9 @@ begin
       raise exception 'tenant_account_already_linked' using errcode = '23505';
     end if;
     update public.customers set profile_id = p.id where id = c.id;
+    update public.tenant_invitations
+    set status = 'accepted', accepted_at = now()
+    where auth_user_id = p.id and status = 'pending';
     return jsonb_build_object('state', 'linked', 'profile_id', p.id);
   end if;
 
@@ -117,13 +120,25 @@ begin
     insert into public.profiles (id, business_id, role, full_name, email, phone, is_active)
     values (u.id, c.business_id, 'client', trim(c.name), lower(trim(c.email)), c.phone, true);
     update public.customers set profile_id = u.id where id = c.id;
-    insert into public.tenant_invitations (
-      business_id, customer_id, auth_user_id, email, full_name, status,
-      delivery_status, invited_by, accepted_at
-    ) values (
-      c.business_id, c.id, u.id, lower(trim(c.email)), trim(c.name), 'accepted',
-      'pending', p_admin_id, now()
-    ) returning id into invitation_id;
+    select id into invitation_id
+    from public.tenant_invitations
+    where auth_user_id = u.id and status = 'pending'
+    order by created_at desc
+    limit 1
+    for update;
+    if invitation_id is null then
+      insert into public.tenant_invitations (
+        business_id, customer_id, auth_user_id, email, full_name, status,
+        delivery_status, invited_by, accepted_at
+      ) values (
+        c.business_id, c.id, u.id, lower(trim(c.email)), trim(c.name), 'accepted',
+        'pending', p_admin_id, now()
+      ) returning id into invitation_id;
+    else
+      update public.tenant_invitations
+      set status = 'accepted', accepted_at = now()
+      where id = invitation_id;
+    end if;
     return jsonb_build_object('state', 'linked', 'profile_id', u.id, 'invitation_id', invitation_id);
   end if;
 
