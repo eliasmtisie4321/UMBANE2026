@@ -1,5 +1,8 @@
 import { lazyScreen } from '@/utils/lazyScreen'
+import type { ReactElement } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { toPortalPath } from '@/auth/portals'
+import { PortalShell } from '@/layouts/PortalShell'
 import { ProtectedShell } from '@/layouts/ProtectedShell'
 import { NAV_ITEMS } from '@/layouts/navItems'
 import ComingSoonScreen from '@/screens/ComingSoonScreen'
@@ -156,6 +159,99 @@ const BUILT = [
   '/calendar',
 ]
 
+// The CRM's pages. The administrator portal shows them at these addresses; the employee and tenant
+// portals show the same pages under their own addresses (src/auth/portals.ts).
+const CRM_PAGES: [string, ReactElement][] = [
+  ['/', <OverviewScreen />],
+  ['/customers', <CustomersScreen />],
+  ['/customers/new', <NewCustomerScreen />],
+  ['/customers/:id', <CustomerProfileScreen />],
+  ['/customers/:id/edit', <EditCustomerScreen />],
+  ['/properties', <PropertiesScreen />],
+  ['/properties/new', <NewPropertyScreen />],
+  ['/properties/:id', <PropertyDetailScreen />],
+  ['/properties/:id/edit', <EditPropertyScreen />],
+  ['/electricity-meters', <MetersScreen />],
+  ['/electricity-meters/new', <NewMeterScreen />],
+  ['/electricity-meters/maintenance', <MaintenanceScreen />],
+  ['/electricity-meters/readings/new', <RecordReadingScreen />],
+  ['/electricity-meters/:id', <MeterDetailScreen />],
+  ['/electricity-meters/:id/edit', <EditMeterScreen />],
+  ['/leads', <LeadsScreen />],
+  ['/leads/new', <NewLeadScreen />],
+  ['/leads/:id', <LeadDetailScreen />],
+  ['/leads/:id/edit', <EditLeadScreen />],
+  ['/sales-orders', <OrdersScreen />],
+  ['/sales-orders/new', <NewOrderScreen />],
+  ['/sales-orders/:id', <OrderDetailScreen />],
+  ['/sales-orders/:id/edit', <EditOrderScreen />],
+  ['/invoices', <InvoicesScreen />],
+  ['/invoices/new', <NewInvoiceScreen />],
+  ['/invoices/payments', <PaymentsScreen />],
+  ['/invoices/:id', <InvoiceDetailScreen />],
+  ['/invoices/:id/edit', <EditInvoiceScreen />],
+  ['/inventory', <InventoryScreen />],
+  ['/inventory/new', <NewProductScreen />],
+  ['/inventory/history', <InventoryHistoryScreen />],
+  ['/inventory/:id', <ProductDetailScreen />],
+  ['/inventory/:id/edit', <EditProductScreen />],
+  ['/support-tickets', <SupportTicketsScreen />],
+  ['/support-tickets/new', <NewTicketScreen />],
+  ['/support-tickets/:id', <TicketDetailScreen />],
+  ['/support-tickets/:id/edit', <EditTicketScreen />],
+  ['/notifications', <NotificationsScreen />],
+  ['/notifications/settings', <NotificationSettingsScreen />],
+  ['/automations', <AutomationsScreen />],
+  ['/automations/:key', <AutomationDetailScreen />],
+  ['/team', <TeamScreen />],
+  ['/team/new', <NewEmployeeScreen />],
+  ['/team/:id', <EmployeeProfileScreen />],
+  ['/team/:id/edit', <EditEmployeeScreen />],
+  ['/tasks', <TasksScreen />],
+  ['/tasks/new', <NewTaskScreen />],
+  ['/tasks/:id', <TaskDetailScreen />],
+  ['/tasks/:id/edit', <EditTaskScreen />],
+  ['/communications', <CommunicationsScreen />],
+  ['/communications/templates', <TemplatesScreen />],
+  ['/communications/:id', <MessageDetailScreen />],
+  ['/reports', <ReportsScreen />],
+  ['/reports/customers', <CustomerReportScreen />],
+  ['/reports/properties', <PropertyReportScreen />],
+  ['/reports/electricity', <ElectricityReportScreen />],
+  ['/reports/sales', <SalesReportScreen />],
+  ['/reports/revenue', <RevenueReportScreen />],
+  ['/reports/inventory', <InventoryReportScreen />],
+  ['/reports/support', <SupportReportScreen />],
+  ['/reports/team', <TeamReportScreen />],
+  ['/settings', <SettingsScreen />],
+  ['/settings/invoicing', <InvoiceSettingsScreen />],
+  ['/settings/business', <BusinessProfileScreen />],
+  ['/settings/categories', <CategoriesScreen />],
+  ['/settings/roles', <RolesScreen />],
+  ['/settings/audit', <AuditLogScreen />],
+  ['/settings/privacy', <PrivacyScreen />],
+  ['/settings/integrations', <IntegrationsScreen />],
+  ['/marketing', <MarketingScreen />],
+  ['/calendar', <CalendarScreen />],
+  ['/account/security', <AccountSecurityScreen />],
+  ['*', <NotFoundScreen />],
+]
+
+const crmRoutes = CRM_PAGES.map(([path, element]) =>
+  path === '/' ? (
+    <Route key="index" index element={element} />
+  ) : (
+    <Route key={path} path={path} element={element} />
+  ),
+)
+
+/** The CRM's pages at the portal's own addresses; pages the portal does not offer are left out. */
+const portalRoutes = (portal: 'employee' | 'tenant') =>
+  CRM_PAGES.flatMap(([path, element]) => {
+    const at = toPortalPath(portal, path)
+    return at ? [<Route key={at} path={at} element={element} />] : []
+  })
+
 export default function App() {
   return (
     <Routes>
@@ -165,78 +261,7 @@ export default function App() {
       <Route path="/reset-password" element={<ResetPasswordScreen />} />
       <Route path="/welcome" element={<WelcomeScreen />} />
       <Route element={<ProtectedShell />}>
-        <Route index element={<OverviewScreen />} />
-        <Route path="/customers" element={<CustomersScreen />} />
-        <Route path="/customers/new" element={<NewCustomerScreen />} />
-        <Route path="/customers/:id" element={<CustomerProfileScreen />} />
-        <Route path="/customers/:id/edit" element={<EditCustomerScreen />} />
-        <Route path="/properties" element={<PropertiesScreen />} />
-        <Route path="/properties/new" element={<NewPropertyScreen />} />
-        <Route path="/properties/:id" element={<PropertyDetailScreen />} />
-        <Route path="/properties/:id/edit" element={<EditPropertyScreen />} />
-        <Route path="/electricity-meters" element={<MetersScreen />} />
-        <Route path="/electricity-meters/new" element={<NewMeterScreen />} />
-        <Route path="/electricity-meters/maintenance" element={<MaintenanceScreen />} />
-        <Route path="/electricity-meters/readings/new" element={<RecordReadingScreen />} />
-        <Route path="/electricity-meters/:id" element={<MeterDetailScreen />} />
-        <Route path="/electricity-meters/:id/edit" element={<EditMeterScreen />} />
-        <Route path="/leads" element={<LeadsScreen />} />
-        <Route path="/leads/new" element={<NewLeadScreen />} />
-        <Route path="/leads/:id" element={<LeadDetailScreen />} />
-        <Route path="/leads/:id/edit" element={<EditLeadScreen />} />
-        <Route path="/sales-orders" element={<OrdersScreen />} />
-        <Route path="/sales-orders/new" element={<NewOrderScreen />} />
-        <Route path="/sales-orders/:id" element={<OrderDetailScreen />} />
-        <Route path="/sales-orders/:id/edit" element={<EditOrderScreen />} />
-        <Route path="/invoices" element={<InvoicesScreen />} />
-        <Route path="/invoices/new" element={<NewInvoiceScreen />} />
-        <Route path="/invoices/payments" element={<PaymentsScreen />} />
-        <Route path="/invoices/:id" element={<InvoiceDetailScreen />} />
-        <Route path="/invoices/:id/edit" element={<EditInvoiceScreen />} />
-        <Route path="/inventory" element={<InventoryScreen />} />
-        <Route path="/inventory/new" element={<NewProductScreen />} />
-        <Route path="/inventory/history" element={<InventoryHistoryScreen />} />
-        <Route path="/inventory/:id" element={<ProductDetailScreen />} />
-        <Route path="/inventory/:id/edit" element={<EditProductScreen />} />
-        <Route path="/support-tickets" element={<SupportTicketsScreen />} />
-        <Route path="/support-tickets/new" element={<NewTicketScreen />} />
-        <Route path="/support-tickets/:id" element={<TicketDetailScreen />} />
-        <Route path="/support-tickets/:id/edit" element={<EditTicketScreen />} />
-        <Route path="/notifications" element={<NotificationsScreen />} />
-        <Route path="/notifications/settings" element={<NotificationSettingsScreen />} />
-        <Route path="/automations" element={<AutomationsScreen />} />
-        <Route path="/automations/:key" element={<AutomationDetailScreen />} />
-        <Route path="/team" element={<TeamScreen />} />
-        <Route path="/team/new" element={<NewEmployeeScreen />} />
-        <Route path="/team/:id" element={<EmployeeProfileScreen />} />
-        <Route path="/team/:id/edit" element={<EditEmployeeScreen />} />
-        <Route path="/tasks" element={<TasksScreen />} />
-        <Route path="/tasks/new" element={<NewTaskScreen />} />
-        <Route path="/tasks/:id" element={<TaskDetailScreen />} />
-        <Route path="/tasks/:id/edit" element={<EditTaskScreen />} />
-        <Route path="/communications" element={<CommunicationsScreen />} />
-        <Route path="/communications/templates" element={<TemplatesScreen />} />
-        <Route path="/communications/:id" element={<MessageDetailScreen />} />
-        <Route path="/reports" element={<ReportsScreen />} />
-        <Route path="/reports/customers" element={<CustomerReportScreen />} />
-        <Route path="/reports/properties" element={<PropertyReportScreen />} />
-        <Route path="/reports/electricity" element={<ElectricityReportScreen />} />
-        <Route path="/reports/sales" element={<SalesReportScreen />} />
-        <Route path="/reports/revenue" element={<RevenueReportScreen />} />
-        <Route path="/reports/inventory" element={<InventoryReportScreen />} />
-        <Route path="/reports/support" element={<SupportReportScreen />} />
-        <Route path="/reports/team" element={<TeamReportScreen />} />
-        <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/settings/invoicing" element={<InvoiceSettingsScreen />} />
-        <Route path="/settings/business" element={<BusinessProfileScreen />} />
-        <Route path="/settings/categories" element={<CategoriesScreen />} />
-        <Route path="/settings/roles" element={<RolesScreen />} />
-        <Route path="/settings/audit" element={<AuditLogScreen />} />
-        <Route path="/settings/privacy" element={<PrivacyScreen />} />
-        <Route path="/settings/integrations" element={<IntegrationsScreen />} />
-        <Route path="/marketing" element={<MarketingScreen />} />
-        <Route path="/calendar" element={<CalendarScreen />} />
-        <Route path="/account/security" element={<AccountSecurityScreen />} />
+        {crmRoutes}
         {NAV_ITEMS.filter((i) => i.to !== '/' && !BUILT.includes(i.to)).map((item) => (
           <Route
             key={item.to}
@@ -245,6 +270,16 @@ export default function App() {
           />
         ))}
         <Route path="*" element={<NotFoundScreen />} />
+      </Route>
+      <Route path="/employee/login" element={<LoginScreen portal="employee" />} />
+      <Route path="/tenant/login" element={<LoginScreen portal="tenant" />} />
+      <Route element={<PortalShell portal="employee" />}>
+        {portalRoutes('employee')}
+        <Route path="/employee/*" element={<NotFoundScreen />} />
+      </Route>
+      <Route element={<PortalShell portal="tenant" />}>
+        {portalRoutes('tenant')}
+        <Route path="/tenant/*" element={<NotFoundScreen />} />
       </Route>
     </Routes>
   )
