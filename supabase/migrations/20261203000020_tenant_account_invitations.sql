@@ -10,7 +10,7 @@ create table public.tenant_invitations (
   email text not null check (
     email = lower(trim(email))
     and char_length(email) <= 254
-    and email ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'
+    and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
   ),
   full_name text not null check (char_length(trim(full_name)) between 2 and 120),
   status text not null default 'pending' check (status in ('pending', 'accepted', 'cancelled')),
