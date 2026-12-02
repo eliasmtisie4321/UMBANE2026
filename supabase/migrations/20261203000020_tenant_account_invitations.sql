@@ -101,7 +101,8 @@ begin
 
   if found then
     if p.id <> p_auth_user_id or p.business_id <> c.business_id
-       or p.role <> 'client' or not p.is_active then
+       or p.role <> 'client' or not p.is_active
+       or lower(trim(p.email)) <> lower(trim(c.email)) then
       raise exception 'tenant_account_conflict' using errcode = '23505';
     end if;
     if exists (select 1 from public.customers where profile_id = p.id and id <> c.id) then
@@ -197,7 +198,8 @@ begin
 
   select * into existing from public.profiles where id = new.id;
   if found then
-    if existing.business_id <> inv.business_id or existing.role <> 'client' then
+    if existing.business_id <> inv.business_id or existing.role <> 'client'
+       or not existing.is_active or lower(trim(existing.email)) <> lower(new.email) then
       raise warning 'Tenant invitation % conflicts with an existing profile', inv.id;
       return new;
     end if;
