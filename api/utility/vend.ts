@@ -1,4 +1,3 @@
-import { createCipheriv, randomBytes } from 'node:crypto'
 import { adminClient, json, readEnv, signedInCaller } from '../_lib/server.js'
 
 type Block = { units_up_to: number | null; rate: number }
@@ -8,15 +7,6 @@ type Tariff = {
   fixed_monthly_charge: number; free_basic_units: number
 }
 const money = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
-
-function encryptToken(token: string, encodedKey: string) {
-  const key = Buffer.from(encodedKey, 'base64')
-  if (key.length !== 32) throw new Error('invalid_token_encryption_key')
-  const iv = randomBytes(12)
-  const cipher = createCipheriv('aes-256-gcm', key, iv)
-  const ciphertext = Buffer.concat([cipher.update(token, 'utf8'), cipher.final()])
-  return [iv, cipher.getAuthTag(), ciphertext].map((part) => part.toString('base64url')).join('.')
-}
 
 function unitsFor(amount: number, tariff: Tariff, blocks: Block[]) {
   if (tariff.pricing_model === 'flat') {
@@ -117,8 +107,8 @@ export async function POST(request: Request) {
   // contract until the accredited provider's protocol, idempotency and reconciliation rules exist.
   const gatewayUrl = process.env.STS_VENDING_GATEWAY_URL
   const gatewayKey = process.env.STS_VENDING_GATEWAY_KEY
-  const encryptionKey = process.env.STS_TOKEN_ENCRYPTION_KEY
-  if (!gatewayUrl || !gatewayKey || !encryptionKey) {
+  const tokenEncryptionKey = process.env.STS_TOKEN_ENCRYPTION_KEY
+  if (!gatewayUrl || !gatewayKey || !tokenEncryptionKey) {
     return json({
       error: 'vending_provider_not_configured',
       message: 'Meter and tariff validated. Configure an accredited STS gateway adapter and token encryption key before vending.',
@@ -130,7 +120,7 @@ export async function POST(request: Request) {
   }
   // Provider-specific request/response mapping must be implemented from the selected gateway's
   // official API specification. Never POST an assumed schema to a live vending provider.
-  try { encryptToken('00000000000000000000', encryptionKey) } catch {
+  if (Buffer.from(tokenEncryptionKey, 'base64').length !== 32) {
     return json({ error: 'invalid_token_encryption_key' }, 503)
   }
   return json({
