@@ -113,7 +113,11 @@ export function TenantPortalAccess({ customerId, profileId, email, onLinked }: P
 
       {!profileId && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {pending ? (
+          {accepted ? (
+            <Button variant="secondary" onClick={onLinked}>
+              Refresh customer account status
+            </Button>
+          ) : pending ? (
             <>
               <Button
                 variant="secondary"
@@ -170,6 +174,9 @@ export function TenantPortalAccess({ customerId, profileId, email, onLinked }: P
         </div>
       )}
 
+      {invitation?.deliveryStatus === 'failed' && invitation.lastError && !profileId && (
+        <p className="mt-2 text-xs text-error">{invitation.lastError}</p>
+      )}
       {invitation?.sentAt && !profileId && (
         <p className="mt-2 text-xs text-on-surface-variant">
           Last sent {formatDate(invitation.sentAt)}
