@@ -212,7 +212,7 @@ export function createTenantInvitationsHandler(deps: Deps) {
       } | null
       if (found.error || !customer) return json({ error: 'not_found' }, 404)
       if (customer.profile_id) return json({ state: 'linked' })
-      if (customer.status !== 'active') return json({ error: 'customer_inactive' }, 409)
+      if (customer.status === 'inactive') return json({ error: 'customer_inactive' }, 409)
       const email = customer.email?.trim().toLowerCase()
       if (!email) return json({ error: 'customer_email_required' }, 422)
 
