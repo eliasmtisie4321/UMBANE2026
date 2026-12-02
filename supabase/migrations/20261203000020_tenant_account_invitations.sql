@@ -76,7 +76,7 @@ begin
   if not found then
     raise exception 'customer_not_found' using errcode = 'P0002';
   end if;
-  if c.status <> 'active' then
+  if c.status = 'inactive' then
     raise exception 'customer_inactive' using errcode = '23514';
   end if;
   if nullif(trim(c.email), '') is null then
