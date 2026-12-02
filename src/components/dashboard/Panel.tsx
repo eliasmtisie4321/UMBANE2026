@@ -54,9 +54,9 @@ export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: (
 
 export function EmptyNotice({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-md bg-surface-container-low px-4 py-6 text-center text-body-md text-on-surface-variant">
+    <div className="rounded-md bg-surface-container-low px-4 py-6 text-center text-body-md text-on-surface-variant">
       {children}
-    </p>
+    </div>
   )
 }
 
