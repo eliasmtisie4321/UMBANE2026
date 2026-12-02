@@ -99,6 +99,16 @@ function ProfileForm({
           onChange={(e) => set('website', e.target.value)}
           error={errors.website}
         />
+        {text('website').trim() && (
+          <a
+            href={/^https?:\/\//i.test(text('website').trim()) ? text('website').trim() : `https://${text('website').trim()}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4"
+          >
+            Visit business website
+          </a>
+        )}
       </FormSection>
       <FormSection title="Address" description="The business's registered or main office address.">
         <Textarea
