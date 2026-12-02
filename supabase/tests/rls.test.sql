@@ -2066,7 +2066,7 @@ select pg_temp.expect(
 select pg_temp.as_user('a3000000-0000-0000-0000-000000000001');
 select pg_temp.expect((select count(*) from public.tenant_invitations) = 0, 'staff cannot read tenant invitations');
 select pg_temp.expect_error(
-  $select public.create_tenant_invitation('c1000000-0000-0000-0000-000000000003', 'e5000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001')$,
+  'select public.create_tenant_invitation(''c1000000-0000-0000-0000-000000000003'', ''e5000000-0000-0000-0000-000000000001'', ''a1000000-0000-0000-0000-000000000001'')',
   'authenticated staff cannot call the service-role tenant provisioning function'
 );
 select pg_temp.as_owner();
