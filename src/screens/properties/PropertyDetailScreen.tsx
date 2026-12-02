@@ -24,6 +24,7 @@ const fullAddress = (p: Property) =>
 function DetailBody({ property }: { property: Property }) {
   const { profile } = useAuth()
   const canWrite = profile !== null && canAccess(profile.role, '/electricity-meters/new')
+  const canViewCustomers = profile !== null && canAccess(profile.role, '/customers')
   const meters = useResource(() => getPropertyMeters(property.id), `meters-${property.id}`)
   const readings = useResource(() => getPropertyReadings(property.id), `readings-${property.id}`)
 
@@ -37,11 +38,13 @@ function DetailBody({ property }: { property: Property }) {
             <StatusBadge status={property.status} />
           </span>
         }
-        back={{ to: '/properties', label: 'Properties' }}
+        back={{ to: '/properties', label: profile?.role === 'client' ? 'My Properties' : 'Properties' }}
         actions={
-          <Link to={`/properties/${property.id}/edit`} className={linkButton}>
-            <Pencil size={16} aria-hidden="true" /> Edit
-          </Link>
+          canWrite && (
+            <Link to={`/properties/${property.id}/edit`} className={linkButton}>
+              <Pencil size={16} aria-hidden="true" /> Edit
+            </Link>
+          )
         }
       />
 
@@ -67,13 +70,15 @@ function DetailBody({ property }: { property: Property }) {
             items={[
               {
                 label: 'Customer',
-                value: (
+                value: canViewCustomers ? (
                   <Link
                     to={`/customers/${property.customerId}`}
                     className="font-medium text-secondary hover:underline"
                   >
                     {property.ownerName ?? 'View customer'}
                   </Link>
+                ) : (
+                  property.ownerName
                 ),
               },
               { label: 'Full address', value: fullAddress(property) },
