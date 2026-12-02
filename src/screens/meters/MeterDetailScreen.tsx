@@ -123,7 +123,7 @@ function DetailBody({
       {retired && (
         <p className="mb-4 rounded-md bg-surface-container px-4 py-3 text-body-md text-on-surface">
           {humanize(meter.status)} on {formatDate(meter.retiredOn!)}
-          {meter.retiredReason ? `: ${meter.retiredReason}. ` : '. '}
+          {role !== 'client' && meter.retiredReason ? `: ${meter.retiredReason}. ` : '. '}
           {meter.replacedById && (
             <Link to={`/electricity-meters/${meter.replacedById}`} className={inlineLink}>
               View the replacement meter
@@ -143,9 +143,9 @@ function DetailBody({
                 label: 'Installed',
                 value: meter.installedOn ? formatDate(meter.installedOn) : null,
               },
-              { label: 'Technician', value: meter.installerName },
               { label: 'Location', value: meter.location },
-              ...(meter.notes ? [{ label: 'Description', value: meter.notes }] : []),
+              ...(role !== 'client' && meter.installerName ? [{ label: 'Technician', value: meter.installerName }] : []),
+              ...(role !== 'client' && meter.notes ? [{ label: 'Internal notes', value: meter.notes }] : []),
             ]}
           />
         </Panel>
@@ -199,9 +199,9 @@ function DetailBody({
                       <Th className="text-right">Reading</Th>
                       <Th className="text-right">Consumption</Th>
                       <Th>Days</Th>
-                      <Th>Method</Th>
-                      <Th>Recorded by</Th>
-                      <Th>Notes</Th>
+                      {role !== 'client' && <Th>Method</Th>}
+                      {role !== 'client' && <Th>Recorded by</Th>}
+                      {role !== 'client' && <Th>Internal notes</Th>}
                       {canDelete && (
                         <Th>
                           <span className="sr-only">Actions</span>
@@ -227,9 +227,9 @@ function DetailBody({
                           </span>
                         </Td>
                         <Td>{r.days ?? '-'}</Td>
-                        <Td className="whitespace-nowrap">{label(READING_METHODS, r.method)}</Td>
-                        <Td className="whitespace-nowrap">{r.recordedByName ?? '-'}</Td>
-                        <Td>{r.notes ?? '-'}</Td>
+                        {role !== 'client' && <Td className="whitespace-nowrap">{label(READING_METHODS, r.method)}</Td>}
+                        {role !== 'client' && <Td className="whitespace-nowrap">{r.recordedByName ?? '-'}</Td>}
+                        {role !== 'client' && <Td>{r.notes ?? '-'}</Td>}
                         {canDelete && (
                           <Td>
                             <button
