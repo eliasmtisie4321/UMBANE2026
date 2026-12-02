@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderAt, signedInAs } from '@/auth/authTestUtils'
 import * as meterService from '@/services/meters'
 import * as maintenanceService from '@/services/maintenance'
-import { err, ok } from '@/utils/result'
+import { ok } from '@/utils/result'
 import MeterDetailScreen from './MeterDetailScreen'
 
 vi.mock('@/services/meters')
