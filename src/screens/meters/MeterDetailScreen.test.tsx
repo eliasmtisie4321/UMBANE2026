@@ -80,7 +80,7 @@ beforeEach(() => {
 describe('tenant meter detail privacy', () => {
   it('shows meter and consumption information without internal staff details', async () => {
     open('client')
-    expect(await screen.findByText('MTR-0001')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'MTR-0001' })).toBeInTheDocument()
     expect(screen.getByText('Kitchen cupboard')).toBeInTheDocument()
     expect(screen.getByText('1,200 kWh')).toBeInTheDocument()
     expect(screen.queryByText('Internal Technician')).not.toBeInTheDocument()
