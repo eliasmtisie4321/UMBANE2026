@@ -88,6 +88,12 @@ begin
     raise exception 'auth_email_mismatch' using errcode = '23514';
   end if;
 
+  update public.tenant_invitations
+  set status = 'cancelled'
+  where lower(email) = lower(trim(c.email))
+    and status = 'pending'
+    and expires_at <= now();
+
   if c.profile_id is not null then
     return jsonb_build_object('state', 'linked', 'profile_id', c.profile_id);
   end if;
@@ -123,7 +129,7 @@ begin
     update public.customers set profile_id = u.id where id = c.id;
     select id into invitation_id
     from public.tenant_invitations
-    where auth_user_id = u.id and status = 'pending'
+    where auth_user_id = u.id and status = 'pending' and expires_at > now()
     order by created_at desc
     limit 1
     for update;
@@ -142,12 +148,6 @@ begin
     end if;
     return jsonb_build_object('state', 'linked', 'profile_id', u.id, 'invitation_id', invitation_id);
   end if;
-
-  update public.tenant_invitations
-  set status = 'cancelled'
-  where lower(email) = lower(trim(c.email))
-    and status = 'pending'
-    and expires_at <= now();
 
   insert into public.tenant_invitations (
     business_id, customer_id, auth_user_id, email, full_name, invited_by
@@ -180,7 +180,7 @@ begin
   end if;
   select * into inv
   from public.tenant_invitations
-  where auth_user_id = new.id and lower(email) = lower(new.email) and status = 'pending'
+  where auth_user_id = new.id and lower(email) = lower(new.email) and status = 'pending' and expires_at > now()
   order by created_at desc
   limit 1
   for update;
