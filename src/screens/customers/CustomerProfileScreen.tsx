@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import { EraseCustomerDialog } from '@/components/customers/EraseCustomerDialog'
+import { TenantPortalAccess } from '@/components/customers/TenantPortalAccess'
 import { Panel, ResourceBoundary } from '@/components/dashboard/Panel'
 import { ConfirmDialog } from '@/components/data/ConfirmDialog'
 import { Notice } from '@/components/data/ListPanel'
@@ -121,6 +122,9 @@ function ProfileBody({ customer, reload }: { customer: Customer; reload: () => v
         }}
       />
 
+      <div className="mb-4">
+        <TenantPortalAccess customerId={customer.id} profileId={customer.profileId} email={customer.email} onLinked={reload} />
+      </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Account">
           <DetailList
