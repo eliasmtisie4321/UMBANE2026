@@ -136,6 +136,7 @@ export const RATE_LIMITS = {
   accessRequests: 20,
   documents: 60,
   calendar: 60,
+  vending: 20,
 } as const
 
 /**

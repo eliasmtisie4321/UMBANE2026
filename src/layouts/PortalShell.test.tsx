@@ -90,9 +90,14 @@ describe('separate portals', () => {
     expect(screen.getByRole('heading', { name: /do not have access/i })).toBeInTheDocument()
   })
 
-  it('says plainly that buying electricity is not available yet', () => {
+  it('opens Buy Electricity for tenants', async () => {
     open(signedInAs('client'), '/tenant/buy-electricity')
-    expect(screen.getByRole('heading', { name: 'Not available yet' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Buy Electricity' })).toBeInTheDocument()
+  })
+
+  it('keeps staff out of prepaid transactions', () => {
+    open(signedInAs('staff'), '/electricity/purchases')
+    expect(screen.queryByRole('heading', { name: 'Prepaid Transactions' })).not.toBeInTheDocument()
   })
 
   it('shows each portal only its own menu', () => {

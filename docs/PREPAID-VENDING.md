@@ -4,7 +4,8 @@
 > (migration `20261202000001`) were removed: that migration was never applied to production and
 > duplicated the existing meters table. Supply groups, tariffs and occupancy now live on
 > `electricity_meters` (see `docs/ELECTRICITY.md`), and vending returns in Phase 3 as provider
-> adapters that never simulate a successful vend. The design notes below are kept for reference.
+> adapters that never simulate a successful vend: see **`docs/VENDING.md`**. The notes below are
+> kept for reference only.
 
 ## Current release: demo mode only
 
