@@ -150,6 +150,14 @@ secret (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`/`MICROS
 address `<APP_URL>/api/integrations/callback` registered with it. All server-only: never prefix them
 with `VITE_`. The full list is in `docs/INTEGRATIONS.md`.
 
+## Prepaid vending (Vercel settings)
+
+`VENDING_PROVIDER` and `PAYMENT_PROVIDER` choose the certified vending provider and the payment
+provider by their adapter names, with each provider's credentials as its adapter documents. No
+adapter is registered yet, so buying electricity shows "Not available yet" whatever is set. Tokens
+are encrypted with `INTEGRATIONS_KEY`; `APP_URL` builds the checkout return and webhook addresses;
+`CRON_SECRET` lets the daily check settle uncertain vends. All server-only. See `docs/VENDING.md`.
+
 - `20261202000018_search_calendar.sql`: the top bar's search (`search_everything`), the calendar
   (`calendar_events` and `calendar_feed`), and Google Calendar as a personal connection (see
   `docs/CALENDAR.md`). **Run it after 0017.** For Google Calendar, enable the Google Calendar API and
