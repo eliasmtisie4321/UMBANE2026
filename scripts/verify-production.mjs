@@ -218,15 +218,27 @@ const MIGRATIONS = [
   ['20261202000001 prepaid utility vending', 'utility_meters?select=id&limit=0'],
   // The publication migration changes Realtime delivery for the existing notifications table.
   ['20261202000002 notification realtime', 'notifications?select=id&limit=0'],
+  // ['20261202000003 tenant account linking'] is checked through the RPC's expected anonymous denial.
+  [
+    '20261202000003 tenant account linking',
+    'rpc/link_customer_portal_account',
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ p_customer_id: '00000000-0000-4000-8000-000000000000' }),
+    },
+  ],
   ['20261203000019 access request approval', 'rpc/review_access_request?p_request_id=00000000-0000-4000-8000-000000000000&p_admin_id=00000000-0000-4000-8000-000000000000&p_action=decline'],
 ]
 
-const rest = (path) =>
+const rest = (path, init = {}) =>
   get(`${SUPABASE}/rest/v1/${path}`, {
+    ...init,
     // The publishable (anon) key goes in apikey only; Supabase then treats the request as anonymous.
-    headers: ANON.startsWith('eyJ')
-      ? { apikey: ANON, Authorization: `Bearer ${ANON}` }
-      : { apikey: ANON },
+    headers: {
+      ...(init.headers ?? {}),
+      ...(ANON.startsWith('eyJ') ? { apikey: ANON, Authorization: `Bearer ${ANON}` } : { apikey: ANON }),
+    },
   })
 
 /** The object exists if it answers, or refuses the anonymous visitor; it is missing if PostgREST cannot find it. */
@@ -250,8 +262,8 @@ async function database() {
   }
   const g = 'Migrations'
   let firstMissing = null
-  for (const [name, path] of MIGRATIONS) {
-    const r = await rest(path)
+  for (const [name, path, init] of MIGRATIONS) {
+    const r = await rest(path, init)
     if (missing(r)) {
       fail(g, name, `not applied (${r.json?.code ?? r.status})`)
       firstMissing ??= name
