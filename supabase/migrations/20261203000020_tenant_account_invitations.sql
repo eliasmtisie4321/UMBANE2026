@@ -16,7 +16,7 @@ create table public.tenant_invitations (
   status text not null default 'pending' check (status in ('pending', 'accepted', 'cancelled')),
   delivery_status text not null default 'pending'
     check (delivery_status in ('pending', 'sent', 'failed')),
-  expires_at timestamptz not null default (now() + interval '7 days'),
+  expires_at timestamptz not null default (now() + interval '1 hour'),
   sent_at timestamptz,
   send_count integer not null default 0 check (send_count >= 0),
   sent_via text,
