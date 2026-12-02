@@ -122,9 +122,16 @@ function ProfileBody({ customer, reload }: { customer: Customer; reload: () => v
         }}
       />
 
-      <div className="mb-4">
-        <TenantPortalAccess customerId={customer.id} profileId={customer.profileId ?? null} email={customer.email} onLinked={reload} />
-      </div>
+      {profile?.role === 'administrator' && (
+        <div className="mb-4">
+          <TenantPortalAccess
+            customerId={customer.id}
+            profileId={customer.profileId ?? null}
+            email={customer.email}
+            onLinked={reload}
+          />
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Account">
           <DetailList
