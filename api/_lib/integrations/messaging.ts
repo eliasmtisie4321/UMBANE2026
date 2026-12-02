@@ -33,7 +33,7 @@ export const twilio: Adapter = {
       `https://api.twilio.com/2010-04-01/Accounts/${sid}.json`,
       { headers: auth },
     )
-    if (account.network) return { ok: false, error: `Could not reach Twilio: ${account.error}` }
+    if (account.network === true) return { ok: false, error: `Could not reach Twilio: ${account.error}` }
     if (!account.res.ok)
       return {
         ok: false,
@@ -53,7 +53,7 @@ export const twilio: Adapter = {
           `https://api.twilio.com/2010-04-01/Accounts/${sid}/IncomingPhoneNumbers.json?${form({ PhoneNumber: from })}`,
           { headers: auth },
         )
-    if (sender.network) return { ok: false, error: `Could not reach Twilio: ${sender.error}` }
+    if (sender.network === true) return { ok: false, error: `Could not reach Twilio: ${sender.error}` }
     const found = from.startsWith('MG')
       ? sender.res.ok
       : sender.res.ok &&
@@ -90,7 +90,7 @@ export const twilio: Adapter = {
         body: form(body),
       },
     )
-    if (r.network) return failure('Twilio', r, false)
+    if (r.network === true) return failure('Twilio', r, false)
     if (r.res.ok && str(r.body.sid)) {
       return {
         ok: true,
@@ -186,7 +186,7 @@ async function uploadMedia(
     body: data,
   })
   // Nothing has reached the customer yet, so an upload failure is always safe to retry.
-  if (r.network)
+  if (r.network === true)
     return {
       ok: false,
       retryable: true,
@@ -209,7 +209,7 @@ export const whatsapp: Adapter = {
         headers: { Authorization: `Bearer ${str(credentials.accessToken)}` },
       },
     )
-    if (r.network) return { ok: false, error: `Could not reach WhatsApp: ${r.error}` }
+    if (r.network === true) return { ok: false, error: `Could not reach WhatsApp: ${r.error}` }
     if (!r.res.ok) {
       const err = (r.body.error ?? {}) as Record<string, unknown>
       return {
@@ -297,7 +297,7 @@ export const whatsapp: Adapter = {
         ...payload,
       }),
     })
-    if (r.network) return failure('WhatsApp', r, false)
+    if (r.network === true) return failure('WhatsApp', r, false)
     const sent = Array.isArray(r.body.messages)
       ? (r.body.messages[0] as Record<string, unknown>)
       : null

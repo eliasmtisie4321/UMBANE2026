@@ -76,7 +76,7 @@ const failed = (
   what: string,
   r: Awaited<ReturnType<typeof call>>,
 ): { ok: false; status: number; error: string } => {
-  if (r.network)
+  if (r.network === true)
     return { ok: false, status: 0, error: `Google Calendar could not be reached (${r.error}).` }
   const err = (r.body.error ?? {}) as Record<string, unknown>
   return {
@@ -132,7 +132,7 @@ export async function listEvents(
       })}`,
       { headers: headers(credentials) },
     )
-    if (r.network || !r.res.ok) return failed('could not list events', r)
+    if (r.network === true || !r.res.ok) return failed('could not list events', r)
     for (const item of (Array.isArray(r.body.items) ? r.body.items : []) as Record<
       string,
       unknown
@@ -161,16 +161,16 @@ export async function upsertEvent(
   })
   const link = (b: Record<string, unknown>) =>
     /^https:\/\//.test(str(b.htmlLink)) ? str(b.htmlLink) : null
-  if (!created.network && created.res.ok)
+  if (created.network === false && created.res.ok)
     return { ok: true, value: { id, htmlLink: link(created.body) } }
   // Already there (made before, or a retry after an uncertain answer): update it instead.
-  if (!created.network && created.res.status === 409) {
+  if (created.network === false && created.res.status === 409) {
     const patched = await call(ctx.fetch, `${EVENTS}/${id}`, {
       method: 'PATCH',
       headers: headers(credentials),
       body: JSON.stringify(body),
     })
-    if (!patched.network && patched.res.ok)
+    if (patched.network === false && patched.res.ok)
       return { ok: true, value: { id, htmlLink: link(patched.body) } }
     return failed('could not update the event', patched)
   }
@@ -187,7 +187,7 @@ export async function removeEvent(
     method: 'DELETE',
     headers: headers(credentials),
   })
-  if (!r.network && (r.res.ok || r.res.status === 404 || r.res.status === 410))
+  if (r.network === false && (r.res.ok || r.res.status === 404 || r.res.status === 410))
     return { ok: true, value: null }
   return failed('could not remove the event', r)
 }
@@ -221,7 +221,7 @@ export const googleCalendar: Adapter = {
     const who = await call(ctx.fetch, 'https://openidconnect.googleapis.com/v1/userinfo', {
       headers: auth,
     })
-    if (who.network) return { ok: false, error: `Could not reach Google: ${who.error}` }
+    if (who.network === true) return { ok: false, error: `Could not reach Google: ${who.error}` }
     if (!who.res.ok || !str(who.body.email)) {
       return { ok: false, error: 'Google did not confirm the account. Connect again.' }
     }
@@ -230,7 +230,7 @@ export const googleCalendar: Adapter = {
       `https://oauth2.googleapis.com/tokeninfo?${form({ access_token: str(credentials.accessToken) })}`,
       {},
     )
-    const granted = info.network
+    const granted = info.network === true
       ? ((credentials.scopes as string[] | undefined) ?? [])
       : str(info.body.scope).split(/\s+/)
     if (!granted.includes(CALENDAR_SCOPE)) {

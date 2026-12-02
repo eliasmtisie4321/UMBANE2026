@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { providerInfo } from '../../shared/integrations.js'
-import { encryptionKey, sha256Hex } from '../_lib/integrations/crypto.js'
-import { adapterFor, allowedCapabilities, redirectUri } from '../_lib/integrations/registry.js'
-import { auditIntegration, saveSecrets, type IntegrationRow } from '../_lib/integrations/store.js'
+import { providerInfo } from '../../../shared/integrations.js'
+import { encryptionKey, sha256Hex } from '../../../api/_lib/integrations/crypto.js'
+import { adapterFor, allowedCapabilities, redirectUri } from '../../../api/_lib/integrations/registry.js'
+import { auditIntegration, saveSecrets, type IntegrationRow } from '../../../api/_lib/integrations/store.js'
 import {
   adapterContext,
   adminClient,
@@ -11,7 +11,7 @@ import {
   RATE_LIMITS,
   withinRateLimit,
   type ServerEnv,
-} from '../_lib/server.js'
+} from '../../../api/_lib/server.js'
 import { randomUUID } from 'node:crypto'
 
 interface Deps {
@@ -131,7 +131,7 @@ export function createCallbackHandler(deps: Deps) {
       ctx,
       before?.id ?? '',
     )
-    if (!verified.ok) {
+    if (verified.ok === false) {
       // Shown on the Integrations page; the provider's text is not put into the address.
       return backTo({
         error: 'verify',

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'crypto'
 
 /**
  * Resend signs webhooks with Svix (https://docs.svix.com/receiving/verifying-payloads/how-manual).

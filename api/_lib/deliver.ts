@@ -61,12 +61,13 @@ async function record(
   result: SendResult,
   route: Route | null,
 ): Promise<DeliveryOutcome> {
+  const failed = result.ok === false
   const { error } = await admin.rpc('record_message_result', {
     p_id: id,
     p_ok: result.ok,
     p_provider_message_id: result.ok ? result.id : null,
-    p_error: result.ok ? null : result.error,
-    p_retryable: result.ok ? false : result.retryable,
+    p_error: failed ? result.error : null,
+    p_retryable: failed ? result.retryable : false,
     ...(route
       ? {
           p_provider: route.provider,

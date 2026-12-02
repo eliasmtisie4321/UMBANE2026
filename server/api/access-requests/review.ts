@@ -1,4 +1,4 @@
-import { adminCaller, adminClient, json, RATE_LIMITS, readEnv, tooManyRequests, withinRateLimit } from '../_lib/server.js'
+import { adminCaller, adminClient, json, RATE_LIMITS, readEnv, tooManyRequests, withinRateLimit } from '../../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

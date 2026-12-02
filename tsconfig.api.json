@@ -2,8 +2,12 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.api.tsbuildinfo",
     "target": "es2023",
-    "lib": ["ES2023"],
-    "types": ["node"],
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node"
+    ],
     "skipLibCheck": true,
     "module": "nodenext",
     "verbatimModuleSyntax": true,
@@ -15,5 +19,16 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["api", "shared"]
+  "include": [
+    "api/[...].ts",
+    "server/api/**/*.ts",
+    "api/_lib/**/*.ts",
+    "shared/**/*.ts"
+  ],
+  "exclude": [
+    "server/api/**/*.test.ts",
+    "server/api/**/__tests__/**",
+    "api/_lib/**/*.test.ts",
+    "api/_lib/**/__tests__/**"
+  ]
 }

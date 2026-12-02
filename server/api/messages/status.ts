@@ -9,7 +9,7 @@ import {
   RATE_LIMITS,
   tooManyRequests,
   withinRateLimit,
-} from '../_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 /**
  * GET /api/messages/status

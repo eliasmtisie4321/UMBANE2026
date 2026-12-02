@@ -119,8 +119,8 @@ export async function deliverNotificationEmails(
     const recorded = await admin.rpc('record_notification_email', {
       p_id: n.id,
       p_ok: result.ok,
-      p_error: result.ok ? null : result.error,
-      p_retryable: result.ok ? false : result.retryable,
+      p_error: result.ok === false ? result.error : null,
+      p_retryable: result.ok === false ? result.retryable : false,
     })
     if (recorded.error) outcomes.error += 1
     else if (result.ok) outcomes.sent += 1

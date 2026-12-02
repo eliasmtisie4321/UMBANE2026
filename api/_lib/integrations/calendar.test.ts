@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { randomBytes } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createCalendarHandler } from '../../calendar.js'
-import { createCallbackHandler } from '../../integrations/callback.js'
-import { createIntegrationsHandler } from '../../integrations/index.js'
+import { createCalendarHandler } from '../../../server/api/calendar.js'
+import { createCallbackHandler } from '../../../server/api/integrations/callback.js'
+import { createIntegrationsHandler } from '../../../server/api/integrations/index.js'
 import type { ServerEnv } from '../server.js'
 import { fakeDb } from '../testing/fakeDb.js'
 import {

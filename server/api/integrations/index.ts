@@ -5,21 +5,21 @@ import {
   fieldProblem,
   providerInfo,
   type ProviderInfo,
-} from '../../shared/integrations.js'
+} from '../../../shared/integrations.js'
 import {
   encryptionKey,
   pkcePair,
   randomToken,
   sha256Hex,
   webhookVerifyToken,
-} from '../_lib/integrations/crypto.js'
-import { twilioCallbackUrl } from '../_lib/integrations/messaging.js'
+} from '../../../api/_lib/integrations/crypto.js'
+import { twilioCallbackUrl } from '../../../api/_lib/integrations/messaging.js'
 import {
   adapterFor,
   allowedCapabilities,
   oauthReady,
   redirectUri,
-} from '../_lib/integrations/registry.js'
+} from '../../../api/_lib/integrations/registry.js'
 import {
   auditIntegration,
   freshCredentials,
@@ -29,8 +29,8 @@ import {
   toConnection,
   type Db,
   type IntegrationRow,
-} from '../_lib/integrations/store.js'
-import type { Credentials, VerifiedAccount } from '../_lib/integrations/types.js'
+} from '../../../api/_lib/integrations/store.js'
+import type { Credentials, VerifiedAccount } from '../../../api/_lib/integrations/types.js'
 import {
   adapterContext,
   adminClient,
@@ -41,7 +41,7 @@ import {
   tooManyRequests,
   withinRateLimit,
   type ServerEnv,
-} from '../_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const OAUTH_STATE_MINUTES = 10
@@ -306,7 +306,7 @@ export function createIntegrationsHandler(deps: Deps) {
       if (Object.keys(found).length) return json({ error: 'invalid', fields: found }, 422)
       const existing = await liveFor(db, caller.businessId, info.key)
       const verified = await adapter.verify(fields, settings, ctx, existing?.id ?? '')
-      if (!verified.ok) return json({ error: 'verification_failed', message: verified.error }, 422)
+      if (verified.ok === false) return json({ error: 'verification_failed', message: verified.error }, 422)
       const row = await saveConnection(
         db,
         key,
@@ -406,7 +406,7 @@ export function createIntegrationsHandler(deps: Deps) {
         )
       const verified = await adapter.verify(fresh, settings, ctx, row.id)
       const now = new Date().toISOString()
-      if (!verified.ok) {
+      if (verified.ok === false) {
         if (action === 'test') {
           await db
             .from('integrations')
@@ -466,7 +466,7 @@ export function createIntegrationsHandler(deps: Deps) {
             toConnection(updated),
             ctx,
           )
-          testEmail = r.ok ? { sent: true, to } : { sent: false, error: r.error }
+          testEmail = r.ok === true ? { sent: true, to } : { sent: false, error: r.error }
         }
       }
       return json({ connection: present(updated, deps.env, true), testEmail })

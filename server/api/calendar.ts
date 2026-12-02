@@ -4,16 +4,16 @@ import {
   removeEvent,
   upsertEvent,
   type CalendarEventInput,
-} from './_lib/integrations/calendar.js'
-import { encryptionKey } from './_lib/integrations/crypto.js'
-import { adapterFor } from './_lib/integrations/registry.js'
+} from '../../api/_lib/integrations/calendar.js'
+import { encryptionKey } from '../../api/_lib/integrations/crypto.js'
+import { adapterFor } from '../../api/_lib/integrations/registry.js'
 import {
   freshCredentials,
   loadSecrets,
   markError,
   type IntegrationRow,
-} from './_lib/integrations/store.js'
-import type { Credentials } from './_lib/integrations/types.js'
+} from '../../api/_lib/integrations/store.js'
+import type { Credentials } from '../../api/_lib/integrations/types.js'
 import {
   adapterContext,
   adminClient,
@@ -25,7 +25,7 @@ import {
   withinRateLimit,
   type ServerEnv,
   type StaffCaller,
-} from './_lib/server.js'
+} from '../../api/_lib/server.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_RANGE_MS = 93 * 24 * 60 * 60 * 1000
@@ -147,7 +147,7 @@ export function createCalendarHandler(deps: Deps) {
       if ('missing' in mine)
         return json({ connected: false, account: mine.account, error: mine.error, events: [] })
       const listed = await listEvents(mine.credentials, from.toISOString(), to.toISOString(), ctx)
-      if (!listed.ok) {
+      if (listed.ok === false) {
         if (listed.status === 401 || listed.status === 403)
           await markError(db, mine.row.id, listed.error)
         return json({
@@ -203,7 +203,7 @@ export function createCalendarHandler(deps: Deps) {
         )
       }
       const r = await upsertEvent(calendar.credentials, toInput(event), ctx)
-      if (!r.ok) {
+      if (r.ok === false) {
         await record({ google_error: r.error })
         return json({ error: 'google', message: r.error }, 502)
       }
@@ -222,7 +222,7 @@ export function createCalendarHandler(deps: Deps) {
     if (event.google_event_id) {
       if (calendar && !('missing' in calendar)) {
         const r = await removeEvent(calendar.credentials, event.google_event_id, ctx)
-        if (!r.ok) {
+        if (r.ok === false) {
           if (action === 'remove') return json({ error: 'google', message: r.error }, 502)
           left = true
         }

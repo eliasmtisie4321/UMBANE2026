@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createDailyHandler } from '../cron/daily.js'
-import { createFlushHandler } from '../notifications/flush.js'
+import { createDailyHandler } from '../../server/api/cron/daily.js'
+import { createFlushHandler } from '../../server/api/notifications/flush.js'
 import type { AdminClient } from './deliver.js'
 import { deliverNotificationEmails, notificationEmail } from './notify.js'
 import type { OutgoingEmail, SendResult } from './resend.js'
-import { createWebhookHandler } from '../webhooks/resend.js'
+import { createWebhookHandler } from '../../server/api/webhooks/resend.js'
 import { isCronRequest, withinRateLimit, type ServerEnv } from './server.js'
 
 const env = (over: Partial<ServerEnv> = {}): ServerEnv => ({

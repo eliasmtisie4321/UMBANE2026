@@ -6,7 +6,7 @@ import {
   readEnv,
   withinRateLimit,
   type ServerEnv,
-} from './_lib/server.js'
+} from '../../api/_lib/server.js'
 
 interface Deps {
   env: ServerEnv

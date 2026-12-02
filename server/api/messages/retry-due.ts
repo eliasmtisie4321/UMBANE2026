@@ -1,4 +1,4 @@
-import { deliverDue, type AdminClient } from '../_lib/deliver.js'
+import { deliverDue, type AdminClient } from '../../../api/_lib/deliver.js'
 import {
   adminClient,
   deliveryConfig,
@@ -8,7 +8,7 @@ import {
   missingForEmail,
   readEnv,
   type ServerEnv,
-} from '../_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 /**
  * GET /api/messages/retry-due

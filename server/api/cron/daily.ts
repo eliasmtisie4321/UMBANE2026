@@ -1,5 +1,5 @@
-import { deliverDue, type AdminClient, type DeliveryConfig } from '../_lib/deliver.js'
-import { deliverNotificationEmails } from '../_lib/notify.js'
+import { deliverDue, type AdminClient, type DeliveryConfig } from '../../../api/_lib/deliver.js'
+import { deliverNotificationEmails } from '../../../api/_lib/notify.js'
 import {
   adminClient,
   deliveryConfig,
@@ -9,7 +9,7 @@ import {
   missingForEmail,
   readEnv,
   type ServerEnv,
-} from '../_lib/server.js'
+} from '../../../api/_lib/server.js'
 
 interface Deps {
   env: ServerEnv
