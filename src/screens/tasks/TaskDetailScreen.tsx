@@ -14,6 +14,7 @@ import { ReasonDialog } from '@/components/sales/ReasonDialog'
 import { TicketPriorityBadge } from '@/components/support/TicketBadges'
 import { TaskStatusBadge } from '@/components/team/TeamBadges'
 import { TaskUpdatesPanel } from '@/components/team/TaskUpdatesPanel'
+import { TaskShareActions } from '@/components/team/TaskShareActions'
 import { Button } from '@/components/ui'
 import { useResource } from '@/hooks/useResource'
 import {
@@ -76,6 +77,7 @@ function TaskBody({
         back={{ to: '/tasks', label: isManager ? 'Task Management' : 'My Tasks' }}
         actions={
           <>
+            {isManager && <TaskShareActions taskId={t.id} title={t.title} reference={t.reference} />}
             {can.edit && (
               <Link to={`/tasks/${t.id}/edit`} className={secondaryLink}>
                 <Pencil size={16} aria-hidden="true" /> Edit
