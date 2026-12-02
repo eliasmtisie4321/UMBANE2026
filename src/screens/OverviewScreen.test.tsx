@@ -4,10 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderAt, signedInAs } from '@/auth/authTestUtils'
 import * as svc from '@/services/dashboard'
 import * as taskSvc from '@/services/tasks'
+import * as propertySvc from '@/services/properties'
 import { err, ok } from '@/utils/result'
 import OverviewScreen from './OverviewScreen'
 
 vi.mock('@/services/tasks', () => ({ listTasks: vi.fn() }))
+vi.mock('@/services/properties', () => ({ listProperties: vi.fn() }))
 
 vi.mock('@/services/dashboard', () => ({
   getTotals: vi.fn(),
@@ -22,6 +24,7 @@ vi.mock('@/services/dashboard', () => ({
 
 const s = vi.mocked(svc)
 const tasks = vi.mocked(taskSvc)
+const properties = vi.mocked(propertySvc)
 
 const revenue = (total: number, previousTotal: number) =>
   ok({
@@ -37,6 +40,7 @@ const revenue = (total: number, previousTotal: number) =>
 beforeEach(() => {
   vi.clearAllMocks()
   tasks.listTasks.mockResolvedValue(ok({ rows: [], total: 0 }))
+  properties.listProperties.mockResolvedValue(ok({ rows: [], total: 0 }))
   s.getTotals.mockResolvedValue(ok({ customers: 12, properties: 7, activeMeters: 5 }))
   s.getInvoiceSummary.mockResolvedValue(
     ok({ outstandingAmount: 550, outstandingCount: 2, overdueCount: 1 }),
@@ -233,6 +237,45 @@ describe('client overview', () => {
     const invoices = await screen.findByRole('region', { name: 'Your invoices' })
     expect(await within(invoices).findByText('INV-0001')).toBeInTheDocument()
     expect(within(invoices).getByText('Part paid')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your registered properties' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Electricity/ })).toHaveAttribute('href', '/electricity-meters')
+  })
+
+
+  it('shows only the signed-in tenant registered properties and meter links', async () => {
+    properties.listProperties.mockResolvedValue(
+      ok({
+        total: 1,
+        rows: [{
+          id: 'property-1',
+          reference: 'PROP-001',
+          name: 'Home address',
+          address: '12 Example Street',
+          suburb: 'Winterveld',
+          city: 'Pretoria',
+          propertyType: 'residential',
+          units: 1,
+          status: 'active',
+          ownerName: 'Test User',
+          meterCount: 1,
+        }],
+      }),
+    )
+    renderAt(<OverviewScreen />, signedInAs('client'))
+    const panel = await screen.findByRole('region', { name: 'Your registered properties' })
+    expect(await within(panel).findByRole('link', { name: 'Home address' })).toHaveAttribute(
+      'href',
+      '/properties/property-1',
+    )
+    expect(within(panel).getByText(/12 Example Street, Winterveld, Pretoria/)).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'Meters' })).toHaveAttribute(
+      'href',
+      '/electricity-meters?property=property-1',
+    )
+    expect(properties.listProperties).toHaveBeenCalledWith(
+      { search: '', sort: 'name', ascending: true, page: 1, pageSize: 5 },
+      { type: '', status: '', customerId: '' },
+    )
   })
 
   it('never asks for business-wide data', async () => {
