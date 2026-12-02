@@ -80,7 +80,7 @@ begin
     raise exception 'customer_email_required' using errcode = '23514';
   end if;
 
-  select count(*), min(p.id)
+  select count(*), (array_agg(p.id))[1]
     into v_count, v_profile_id
     from public.profiles p
    where p.business_id = v_customer.business_id
