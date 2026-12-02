@@ -71,3 +71,34 @@ test('keyboard users can see where they are', async ({ page }) => {
   })
   expect(ring).toBe(true)
 })
+
+
+test('placeholder text meets WCAG AA contrast on the search field', async ({ page }) => {
+  await mockBackend(page, { role: 'manager' })
+  await page.goto('/customers')
+  const search = page.getByPlaceholder('Name, email, company or phone')
+  await expect(search).toBeVisible()
+
+  const contrast = await search.evaluate((element) => {
+    const parse = (value: string) => {
+      const channels = value.match(/[\\d.]+/g)?.slice(0, 3).map(Number)
+      if (!channels || channels.length !== 3) throw new Error(`Unexpected CSS colour: ${value}`)
+      return channels.map((channel) => {
+        const normalized = channel / 255
+        return normalized <= 0.04045
+          ? normalized / 12.92
+          : ((normalized + 0.055) / 1.055) ** 2.4
+      })
+    }
+    const luminance = (value: string) => {
+      const [red, green, blue] = parse(value)
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    }
+    const placeholder = getComputedStyle(element, '::placeholder').color
+    const background = getComputedStyle(element).backgroundColor
+    const [lighter, darker] = [luminance(placeholder), luminance(background)].sort((a, b) => b - a)
+    return (lighter + 0.05) / (darker + 0.05)
+  })
+
+  expect(contrast).toBeGreaterThanOrEqual(4.5)
+})
