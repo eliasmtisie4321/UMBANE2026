@@ -4,6 +4,7 @@ import {
   CalendarPlus,
   ClipboardList,
   Gauge,
+  House,
   Package,
   Receipt,
   ShoppingBag,
@@ -25,6 +26,7 @@ export interface QuickAddAction {
 /** Everything that can be created from the top bar, in the order people usually need them. */
 export const QUICK_ADD: QuickAddAction[] = [
   { to: '/customers/new', label: 'Customer', icon: Users },
+  { to: '/customers/new?tenant=1', label: 'Tenant', icon: House },
   { to: '/properties/new', label: 'Property', icon: Building2 },
   { to: '/electricity-meters/new', label: 'Meter', icon: Gauge },
   { to: '/electricity-meters/readings/new', label: 'Meter reading', icon: Activity },
@@ -40,4 +42,8 @@ export const QUICK_ADD: QuickAddAction[] = [
 
 /** What this role may create (the same rules as the pages themselves). */
 export const quickAddFor = (role: UserRole) =>
-  QUICK_ADD.filter((a) => canAccess(role, a.to.split('?')[0]))
+  QUICK_ADD.filter(
+    (a) =>
+      canAccess(role, a.to.split('?')[0]) &&
+      (a.label !== 'Tenant' || role === 'administrator'),
+  )
