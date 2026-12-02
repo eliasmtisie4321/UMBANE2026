@@ -10,6 +10,7 @@ import * as sendMessage from '../server/api/messages/send.js'
 import * as messageStatus from '../server/api/messages/status.js'
 import * as flushNotifications from '../server/api/notifications/flush.js'
 import * as invitations from '../server/api/team/invitations.js'
+import * as tenantInvitations from '../server/api/customers/tenant-invitations.js'
 import * as messagingWebhook from '../server/api/webhooks/messaging.js'
 import * as resendWebhook from '../server/api/webhooks/resend.js'
 
@@ -21,6 +22,7 @@ const routes: Record<string, Route> = {
   '/api/access-requests/review': accessReview,
   '/api/calendar': calendar,
   '/api/cron/daily': dailyCron,
+  '/api/customers/tenant-invitations': tenantInvitations,
   '/api/documents': documents,
   '/api/integrations': integrations,
   '/api/integrations/callback': integrationCallback,
