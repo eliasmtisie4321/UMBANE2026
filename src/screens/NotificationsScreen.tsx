@@ -9,6 +9,7 @@ import {
   Users,
   Wrench,
   type LucideIcon,
+  Zap,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -33,6 +34,7 @@ const ICONS: Record<NotificationCategory, LucideIcon> = {
   inventory: Boxes,
   customers: Users,
   maintenance: Wrench,
+  electricity: Zap,
   general: Bell,
 }
 const categoryLabel = (c: NotificationCategory) =>

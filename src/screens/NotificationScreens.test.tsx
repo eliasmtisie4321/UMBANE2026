@@ -66,7 +66,7 @@ describe('notifications page', () => {
       within(about)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Everything', 'Support tickets', 'Other'])
+    ).toEqual(['Everything', 'Support tickets', 'Electricity', 'Other'])
   })
 
   it('sends queued email while people use the app', async () => {
@@ -103,11 +103,11 @@ describe('notification settings', () => {
     expect(screen.getByText(/Email goes to test@umbane.test/)).toBeInTheDocument()
   })
 
-  it('shows clients only ticket and other notifications', async () => {
+  it('shows clients only ticket, electricity and other notifications', async () => {
     open('/notifications/settings', 'client')
     await screen.findByRole('checkbox', { name: 'Support tickets by email' })
     expect(screen.queryByRole('checkbox', { name: 'Invoices by email' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('checkbox')).toHaveLength(5) // includes the instant-alert sound toggle
+    expect(screen.getAllByRole('checkbox')).toHaveLength(7) // includes the instant-alert sound toggle
   })
 
   it('shows a failure to save', async () => {
