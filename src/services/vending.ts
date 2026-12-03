@@ -86,7 +86,7 @@ const fromPurchase = (r: Row): PurchaseRow => {
     paymentStatus: r.payment_status as PaymentStatus,
     vendStatus: r.vend_status as VendStatus,
     failureReason: (r.failure_reason as string | null) ?? null,
-    meterNumber: String(meter?.sts_meter_number ?? meter?.meter_number ?? ''),
+    meterNumber: String(meter?.sts_meter_number ?? meter?.serial_number ?? ''),
     customerName: (customer?.name as string | undefined) ?? null,
   }
 }
@@ -97,7 +97,7 @@ export const listPurchases = (client?: DbClient) =>
     const { data, error } = await c
       .from('vend_purchases')
       .select(
-        'id, reference, created_at, amount, units_kwh, payment_status, vend_status, failure_reason, electricity_meters(meter_number, sts_meter_number), customers(name)',
+        'id, reference, created_at, amount, units_kwh, payment_status, vend_status, failure_reason, electricity_meters(serial_number, sts_meter_number), customers(name)',
       )
       .order('created_at', { ascending: false })
       .limit(200)
@@ -110,10 +110,10 @@ export const listBuyableMeters = (client?: DbClient) =>
   guarded<BuyableMeter[]>('Meters', client, async (c) => {
     const { data, error } = await c
       .from('electricity_meters')
-      .select('id, meter_number, sts_meter_number, properties(name, address)')
+      .select('id, serial_number, sts_meter_number, properties(name, address)')
       .eq('payment_mode', 'prepaid')
       .eq('status', 'active')
-      .order('meter_number')
+      .order('serial_number')
     if (error) return err(mapReadError(error, 'Meters'))
     return ok(
       ((data ?? []) as Row[]).map((r) => {
@@ -121,7 +121,7 @@ export const listBuyableMeters = (client?: DbClient) =>
         const place = (p?.name as string | null) || (p?.address as string | null) || ''
         return {
           id: String(r.id),
-          label: `${String(r.sts_meter_number ?? r.meter_number)}${place ? ` · ${place}` : ''}`,
+          label: `${String(r.sts_meter_number ?? r.serial_number)}${place ? ` · ${place}` : ''}`,
         }
       }),
     )

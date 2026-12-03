@@ -129,4 +129,35 @@ select pg_temp.expect((select count(*) from public.vend_purchases) = 0,
   'another business never sees these purchases');
 select pg_temp.as_owner();
 
+-- The columns the app and server read must exist (a renamed column fails here, not in production).
+-- src/services/vending.ts: listPurchases and listBuyableMeters.
+select p.id, p.reference, p.created_at, p.amount, p.units_kwh, p.payment_status, p.vend_status,
+  p.failure_reason, m.serial_number, m.sts_meter_number, c.name
+from public.vend_purchases p
+join public.electricity_meters m on m.id = p.meter_id and m.business_id = p.business_id
+join public.customers c on c.id = p.customer_id and c.business_id = p.business_id
+limit 0;
+select m.id, m.serial_number, m.sts_meter_number, pr.name, pr.address
+from public.electricity_meters m
+join public.properties pr on pr.id = m.property_id and pr.business_id = m.business_id
+where m.payment_mode = 'prepaid' and m.status = 'active'
+order by m.serial_number
+limit 0;
+-- api/_lib/vending/store.ts: the meter, its supply group, tariff and owner, and the occupancy.
+select m.id, m.business_id, m.property_id, m.status, m.payment_mode, m.sts_meter_number,
+  m.key_revision, m.tariff_index, sg.sgc, sg.status, sg.key_revision, sg.tariff_index,
+  t.status, pr.customer_id
+from public.electricity_meters m
+left join public.supply_groups sg on sg.id = m.supply_group_id and sg.business_id = m.business_id
+left join public.tariffs t on t.id = m.tariff_id and t.business_id = m.business_id
+join public.properties pr on pr.id = m.property_id and pr.business_id = m.business_id
+limit 0;
+select o.id from public.meter_occupancies o
+where o.status = 'active' and o.starts_on <= current_date
+  and (o.ends_on is null or o.ends_on >= current_date) and o.customer_id is not null
+  and o.meter_id is not null
+limit 0;
+select c.id from public.customers c where c.profile_id is not null and c.business_id is not null limit 0;
+select pg_temp.expect(true, 'every column the vending code reads exists');
+
 rollback;
