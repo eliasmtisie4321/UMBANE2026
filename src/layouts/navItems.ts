@@ -1,4 +1,5 @@
 import {
+  Activity,
   Bell,
   ClipboardList,
   BarChart3,
@@ -33,6 +34,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/customers', label: 'Customers', icon: Users },
   { to: '/properties', label: 'Properties', icon: Building2 },
+  { to: '/electricity/overview', label: 'Electricity Dashboard', icon: Activity },
   { to: '/electricity-meters', label: 'Electricity & Meters', icon: Gauge },
   { to: '/electricity/supply-groups', label: 'Supply Groups', icon: KeyRound },
   { to: '/electricity/tariffs', label: 'Tariffs', icon: Tags },

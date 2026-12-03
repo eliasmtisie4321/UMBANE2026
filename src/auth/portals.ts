@@ -72,6 +72,7 @@ export const PORTAL_PAGES: Record<Exclude<Portal, 'admin'>, [string, string | nu
     ['/tenant/dashboard', '/'],
     ['/tenant/properties', '/properties'],
     ['/tenant/electricity', '/electricity-meters'],
+    ['/tenant/consumption', '/electricity/usage'],
     ['/tenant/buy-electricity', '/electricity/buy'],
     ['/tenant/tokens', '/electricity/purchases'],
     ['/tenant/transactions', '/sales-orders'],

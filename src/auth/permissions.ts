@@ -20,6 +20,7 @@ const CLIENT_ALLOWED = [
   '/electricity-meters',
   '/electricity/buy',
   '/electricity/purchases',
+  '/electricity/usage',
   '/sales-orders',
   '/invoices',
   '/support-tickets',
