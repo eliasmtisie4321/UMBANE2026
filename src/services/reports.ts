@@ -11,6 +11,7 @@ import type {
   SupportReport,
   TeamReport,
 } from '@/types/reports'
+import type { VendingReport } from '@/types/electricityMonitoring'
 import { err, ok } from '@/utils/result'
 import { guarded, mapReadError, type DbClient, type DbError } from './db'
 
@@ -112,6 +113,18 @@ export const getElectricityReport = (
     'report_electricity',
     'the electricity report',
     { ...period(range), p_property_id: opt(f.property), p_meter_type: opt(f.meterType) },
+    client,
+  )
+
+export const getVendingReport = (
+  range: ReportRange,
+  f: { property?: string } = {},
+  client?: DbClient,
+) =>
+  run<VendingReport>(
+    'report_vending',
+    'the prepaid electricity report',
+    { ...period(range), p_property_id: opt(f.property) },
     client,
   )
 

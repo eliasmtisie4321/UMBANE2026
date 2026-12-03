@@ -36,6 +36,12 @@ export const NOTIFICATION_CATEGORIES = [
     clients: false,
   },
   {
+    value: 'electricity',
+    label: 'Electricity',
+    description: 'Low balance, purchases without a token, unusual use, expiring keys and tariffs.',
+    clients: true,
+  },
+  {
     value: 'general',
     label: 'Other',
     description: 'Anything else from Umbane.',

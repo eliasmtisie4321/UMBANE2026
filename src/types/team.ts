@@ -117,6 +117,13 @@ export const TASK_CATEGORIES = [
   { value: 'billing_audit', label: 'Billing and tariff audit' },
   { value: 'customer_support', label: 'Customer support' },
   { value: 'sales_follow_up', label: 'Sales follow-up' },
+  { value: 'meter_inspection', label: 'Meter inspection' },
+  { value: 'meter_replacement', label: 'Meter replacement' },
+  { value: 'meter_reading', label: 'Meter reading collection' },
+  { value: 'meter_fault', label: 'Meter fault investigation' },
+  { value: 'key_change', label: 'Key change' },
+  { value: 'electricity_complaint', label: 'Tenant electricity complaint' },
+  { value: 'meter_communication', label: 'Meter communication investigation' },
   { value: 'other', label: 'Other' },
 ] as const
 export type TaskCategory = (typeof TASK_CATEGORIES)[number]['value']
