@@ -35,6 +35,7 @@ const PAGES: Array<[string, Role | undefined, string]> = [
   ['/electricity/overview', 'manager', 'Open alerts'],
   ['/tenant/consumption', 'client', 'Meter 01234567890'],
   ['/reports/vending', 'manager', 'Revenue protection'],
+  ['/tenants', 'manager', 'Tenants'],
 ]
 
 // Data for the electricity dashboards, so their tables, alerts and forms are checked too.
@@ -160,6 +161,28 @@ const RPC = {
     properties: [{ id: 'd1', name: 'Sunrise Apartments' }],
     row_count: 0,
     rows: [],
+  },
+  list_tenants: {
+    total: 1,
+    with_portal: 0,
+    without_home: 0,
+    rows: [
+      {
+        id: 'c2',
+        name: 'Thabo Mokoena',
+        email: 'thabo@example.test',
+        phone: '+27820000002',
+        status: 'active',
+        portal: 'invited',
+        property_id: 'd2',
+        property_name: 'Karoo Office',
+        meter_id: 'e2',
+        serial_number: 'MTR-0002',
+        sts_meter_number: null,
+        starts_on: '2026-11-03',
+        past_homes: 0,
+      },
+    ],
   },
 }
 
