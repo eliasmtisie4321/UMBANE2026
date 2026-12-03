@@ -5,8 +5,10 @@ import type { UserRole } from '@/types/auth'
  * Frontend mirror of docs/PERMISSIONS.md, used only to decide which links and pages to show.
  * The database (Row Level Security) is the real enforcement; never rely on this for security.
  */
-// Supply groups and tariffs (/electricity) are managed by managers and administrators.
+// Supply groups and tariffs (/electricity) and the tenant list (/tenants) are for managers and
+// administrators.
 const STAFF_BLOCKED = [
+  '/tenants',
   '/reports',
   '/automations',
   '/settings',

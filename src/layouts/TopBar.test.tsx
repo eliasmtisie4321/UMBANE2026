@@ -79,6 +79,19 @@ describe('Quick Add', () => {
     expect(screen.queryByRole('menu')).toBeNull()
   })
 
+  it('opens tenant management for managers', async () => {
+    open('manager')
+    await userEvent.click(screen.getByRole('button', { name: 'Quick add' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Manage tenants' }))
+    expect(onNavigate).toHaveBeenCalledWith('/tenants')
+  })
+
+  it('does not offer tenant management to staff', async () => {
+    open('staff')
+    await userEvent.click(screen.getByRole('button', { name: 'Quick add' }))
+    expect(screen.queryByRole('menuitem', { name: 'Manage tenants' })).toBeNull()
+  })
+
   it('lets administrators add employees', async () => {
     open('administrator')
     await userEvent.click(screen.getByRole('button', { name: 'Quick add' }))
