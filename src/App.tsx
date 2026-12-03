@@ -11,6 +11,7 @@ import ForgotPasswordScreen from '@/screens/ForgotPasswordScreen'
 import LoginScreen from '@/screens/LoginScreen'
 import NotFoundScreen from '@/screens/NotFoundScreen'
 import ResetPasswordScreen from '@/screens/ResetPasswordScreen'
+import TenantSignUpScreen from '@/screens/TenantSignUpScreen'
 import WelcomeScreen from '@/screens/WelcomeScreen'
 
 // Each signed-in screen is its own chunk, loaded the first time it is opened, so the app starts
@@ -303,6 +304,7 @@ export default function App() {
       </Route>
       <Route path="/employee/login" element={<LoginScreen portal="employee" />} />
       <Route path="/tenant/login" element={<LoginScreen portal="tenant" />} />
+      <Route path="/tenant/sign-up" element={<TenantSignUpScreen />} />
       <Route element={<PortalShell portal="employee" />}>
         {portalRoutes('employee')}
         <Route path="/employee/*" element={<NotFoundScreen />} />
