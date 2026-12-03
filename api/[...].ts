@@ -11,6 +11,7 @@ import * as messageStatus from '../server/api/messages/status.js'
 import * as flushNotifications from '../server/api/notifications/flush.js'
 import * as invitations from '../server/api/team/invitations.js'
 import * as tenantInvitations from '../server/api/customers/tenant-invitations.js'
+import * as tenantSignUp from '../server/api/tenant/sign-up.js'
 import { vendingRoutes } from '../server/api/vending.js'
 import * as messagingWebhook from '../server/api/webhooks/messaging.js'
 import * as resendWebhook from '../server/api/webhooks/resend.js'
@@ -32,6 +33,7 @@ const routes: Record<string, Route> = {
   '/api/messages/status': messageStatus,
   '/api/notifications/flush': flushNotifications,
   '/api/team/invitations': invitations,
+  '/api/tenant/sign-up': tenantSignUp,
   '/api/webhooks/messaging': messagingWebhook,
   '/api/webhooks/resend': resendWebhook,
   ...vendingRoutes,
