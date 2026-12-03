@@ -44,8 +44,11 @@ Tenants get an account in one of two ways:
 - **They sign up themselves** at `/tenant/sign-up` (the **Create Account** button on the tenant
   sign-in page). They give their name, email and, optionally, a phone number. The server
   (`POST /api/tenant/sign-up`) creates an unconfirmed login and emails a confirmation link through
-  the business's email account. Following the link confirms the address, creates a client profile
-  and opens the Welcome page, where they choose a password. The managers are notified.
+  the business's email account (Settings → Integrations, or the built-in sender). With neither set
+  up, Supabase Auth emails a sign-in link through the SMTP server configured in Supabase
+  (Authentication → SMTP Settings; `/welcome` must be in its allowed redirect URLs). Following the
+  link confirms the address, creates a client profile and opens the Welcome page, where they choose
+  a password. The managers are notified.
 - **An administrator invites them** from the customer's record.
 
 A signed-up account is **not linked to any customer** until an administrator links it from the

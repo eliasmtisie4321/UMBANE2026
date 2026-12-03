@@ -40,7 +40,12 @@ const CLOSED = {
   message: 'Sign-ups are closed. Ask your property manager to invite you.',
 }
 
-/** Sends the confirmation link through the business's email account. */
+/**
+ * Sends the confirmation link through the business's email account (Settings → Integrations, or
+ * the built-in sender). With neither set up, Supabase Auth emails a sign-in link instead, through
+ * the SMTP server configured in Supabase (Authentication → SMTP Settings). Either link confirms
+ * the address and opens the Welcome page.
+ */
 async function sendConfirmation(
   db: SupabaseClient,
   config: DeliveryConfig,
@@ -49,7 +54,8 @@ async function sendConfirmation(
   email: string,
   fullName: string,
   link: string,
-): Promise<'sent' | 'no_route' | 'failed'> {
+  redirectTo: string,
+): Promise<'sent' | 'failed'> {
   const route = await routeFor(
     config.integrations ?? null,
     builtInOf(config),
@@ -57,7 +63,13 @@ async function sendConfirmation(
     'email',
     null,
   )
-  if (!isRoute(route)) return 'no_route'
+  if (!isRoute(route)) {
+    const viaSupabase = await db.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: redirectTo },
+    })
+    return viaSupabase.error ? 'failed' : 'sent'
+  }
   const found = await db.from('businesses').select('name').eq('id', businessId).maybeSingle()
   const businessName = (found.data as { name?: string } | null)?.name ?? 'Umbane'
   const message = confirmationEmail(fullName, businessName, link)
@@ -99,7 +111,7 @@ function confirmationEmail(name: string, businessName: string, link: string) {
  * POST /api/tenant/sign-up { fullName, email, phone? }
  * Anyone may call it (it is the public sign-up form), so it is rate limited by address and by
  * email. Creates an unconfirmed login, records the sign-up (record_tenant_signup) and emails a
- * confirmation link through the business's email account. Confirming creates a client profile with
+ * confirmation link (sendConfirmation). Confirming creates a client profile with
  * no customer linked (migration 20261203000024); an administrator links it later.
  */
 export function createTenantSignUpHandler(deps: Deps) {
@@ -191,6 +203,7 @@ export function createTenantSignUpHandler(deps: Deps) {
           email,
           pending.full_name,
           fresh,
+          redirectTo,
         )
       }
       return json(CHECK_EMAIL, 202)
@@ -215,25 +228,25 @@ export function createTenantSignUpHandler(deps: Deps) {
       )
     }
 
-    const outcome = await sendConfirmation(db, config, businessId, userId, email, fullName, link)
+    const outcome = await sendConfirmation(
+      db,
+      config,
+      businessId,
+      userId,
+      email,
+      fullName,
+      link,
+      redirectTo,
+    )
     if (outcome !== 'sent') {
       await undo()
-      return outcome === 'no_route'
-        ? json(
-            {
-              error: 'email_unavailable',
-              message:
-                'We cannot send email at the moment, so sign-up is not available. Please try again later.',
-            },
-            503,
-          )
-        : json(
-            {
-              error: 'send_failed',
-              message: 'We could not send your confirmation email. Please try again.',
-            },
-            502,
-          )
+      return json(
+        {
+          error: 'send_failed',
+          message: 'We could not send your confirmation email. Please try again later.',
+        },
+        502,
+      )
     }
     return json(CHECK_EMAIL, 202)
   }
