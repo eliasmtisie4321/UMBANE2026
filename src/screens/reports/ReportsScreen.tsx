@@ -66,6 +66,14 @@ const CARDS: Card[] = [
     figure: (o) => kwh(o.kwh),
   },
   {
+    to: '/reports/vending',
+    title: 'Prepaid electricity',
+    description:
+      'Sales, token delivery, refunds, low balances, tariff compliance and patterns to investigate.',
+    icon: Zap,
+    figure: () => 'Sales and tokens',
+  },
+  {
     to: '/reports/inventory',
     title: 'Inventory',
     description: 'Stock value, low and out-of-stock items, and fast and slow movers.',
