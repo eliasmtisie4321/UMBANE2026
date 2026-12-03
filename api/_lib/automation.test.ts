@@ -163,6 +163,7 @@ describe('the daily run', () => {
       'run_automations',
       'run_electricity_alerts',
       'apply_retention',
+      'purge_tenant_signups',
       'claim_notification_emails',
       'due_messages',
     ])
@@ -178,6 +179,7 @@ describe('the daily run', () => {
       'run_automations',
       'run_electricity_alerts',
       'apply_retention',
+      'purge_tenant_signups',
     ])
   })
 

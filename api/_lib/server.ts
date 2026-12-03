@@ -137,6 +137,8 @@ export const RATE_LIMITS = {
   documents: 60,
   calendar: 60,
   vending: 20,
+  // The public tenant sign-up form, per address.
+  signUp: 5,
 } as const
 
 /**
