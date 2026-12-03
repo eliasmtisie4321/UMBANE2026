@@ -31,7 +31,136 @@ const PAGES: Array<[string, Role | undefined, string]> = [
   ['/tenant/buy-electricity', 'client', 'Not available yet'],
   ['/tenant/tokens', 'client', 'My Tokens'],
   ['/electricity/purchases', 'manager', 'Prepaid Transactions'],
+  ['/electricity/overview', 'manager', 'Open alerts'],
+  ['/tenant/consumption', 'client', 'Meter 01234567890'],
+  ['/reports/vending', 'manager', 'Revenue protection'],
 ]
+
+// Data for the electricity dashboards, so their tables, alerts and forms are checked too.
+const months = Array.from({ length: 12 }, (_, i) => ({
+  month: `2026-${String(i + 1).padStart(2, '0')}-01`,
+  sales: 100 * i,
+  units: 30 * i,
+  kwh: 250,
+  failed: i % 4 === 0 ? 1 : 0,
+}))
+const alert = {
+  id: 'al1',
+  kind: 'unusual_usage',
+  severity: 'warning',
+  status: 'open',
+  title: 'Unusual electricity use on meter MTR-0002',
+  detail: 'Recent use is 3.1× the usual daily amount. Worth checking.',
+  meter_id: 'e2',
+  property_name: 'Karoo Office',
+  customer_name: 'Thabo Mokoena',
+  task_id: null,
+  task_status: null,
+  task_reference: null,
+  first_seen_at: '2026-12-01T06:00:00Z',
+  last_seen_at: '2026-12-03T06:00:00Z',
+}
+const RPC = {
+  electricity_overview: {
+    meters: 12,
+    prepaid_active: 8,
+    credit_active: 3,
+    mode_not_set: 1,
+    sales_month: 557,
+    units_month: 169,
+    sales_12_months: 5500,
+    units_12_months: 1690,
+    low_balance: 2,
+    balances_known: 5,
+    failed_vends: 1,
+    pending_vends: 0,
+    pending_maintenance: 4,
+    expiring_keys: 1,
+    tariffs_active: 3,
+    tariff_issues: 1,
+    communication: { online: 2, offline: 1, unknown: 6, not_applicable: 3 },
+    alerts_open: 1,
+    months,
+    by_property: [{ name: 'Sunrise Apartments', sales: 557, units: 169 }],
+    alerts: [alert],
+    settings: {
+      enabled: true,
+      warning_days: 7,
+      urgent_days: 3,
+      critical_days: 1,
+      unusual_percent: 200,
+      no_purchase_days: 0,
+      expiry_days: 30,
+      last_run_at: null,
+      last_result: null,
+    },
+  },
+  tenant_electricity_overview: {
+    settings: { warning_days: 7, urgent_days: 3, critical_days: 1 },
+    meters: [
+      {
+        meter_id: 'e1',
+        serial_number: 'MTR-0001',
+        sts_meter_number: '01234567890',
+        payment_mode: 'prepaid',
+        status: 'active',
+        communication_status: 'unknown',
+        property_name: 'Sunrise Apartments',
+        property_address: '12 Long Street',
+        property_city: 'Cape Town',
+        is_current: true,
+        latest_reading_date: '2026-10-01',
+        latest_reading_kwh: 1385.25,
+        latest_reading_is_estimate: false,
+        latest_reading_method: 'manual',
+        balance_kwh: 10,
+        balance_recorded_at: '2026-12-03T07:00:00Z',
+        balance_source: 'tenant',
+        balance_verified: false,
+        avg_daily_kwh: 3.711,
+        avg_method: 'purchases',
+        est_remaining_kwh: 10,
+        est_days_remaining: 2.7,
+        last_purchase_at: '2026-12-03T05:00:00Z',
+        last_purchase_kwh: 10,
+      },
+    ],
+    purchases: [],
+    alerts: [
+      {
+        id: 'a1',
+        kind: 'low_balance',
+        severity: 'urgent',
+        title: 'Low electricity balance',
+        detail: 'About 10 kWh left (estimate).',
+        first_seen_at: '2026-12-03T06:00:00Z',
+      },
+    ],
+    tickets: [],
+  },
+  report_vending: {
+    sales: 557,
+    sales_prior: 0,
+    units: 169,
+    purchases: 5,
+    average_purchase: 111.4,
+    issued: 4,
+    failed: 1,
+    pending: 0,
+    refunded: 0,
+    refunded_amount: 0,
+    payment_failed: 0,
+    months: [{ month: '2026-12-01', sales: 557, units: 169, failed: 1 }],
+    by_property: [{ id: 'd1', name: 'Sunrise Apartments', sales: 557, units: 169, purchases: 5 }],
+    no_purchase_meters: [],
+    low_balance: [],
+    tariff_issues: [],
+    revenue_protection: [{ ...alert, status: 'open' }],
+    properties: [{ id: 'd1', name: 'Sunrise Apartments' }],
+    row_count: 0,
+    rows: [],
+  },
+}
 
 async function violations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -49,6 +178,7 @@ for (const [path, role, heading] of PAGES) {
   test(`${path}${role ? ` (${role})` : ''} has no accessibility problems`, async ({ page }) => {
     await mockBackend(page, {
       role,
+      rpc: RPC,
       tables: {
         ticket_categories: [
           { id: 't1', key: 'general', label: 'General question', is_active: true, position: 10 },
@@ -79,7 +209,6 @@ test('keyboard users can see where they are', async ({ page }) => {
   expect(ring).toBe(true)
 })
 
-
 test('placeholder text meets WCAG AA contrast on the search field', async ({ page }) => {
   await mockBackend(page, { role: 'manager' })
   await page.goto('/customers')
@@ -88,13 +217,14 @@ test('placeholder text meets WCAG AA contrast on the search field', async ({ pag
 
   const contrast = await search.evaluate((element) => {
     const parse = (value: string) => {
-      const channels = value.match(/[0-9.]+/g)?.slice(0, 3).map(Number)
+      const channels = value
+        .match(/[0-9.]+/g)
+        ?.slice(0, 3)
+        .map(Number)
       if (!channels || channels.length !== 3) throw new Error(`Unexpected CSS colour: ${value}`)
       return channels.map((channel) => {
         const normalized = channel / 255
-        return normalized <= 0.04045
-          ? normalized / 12.92
-          : ((normalized + 0.055) / 1.055) ** 2.4
+        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4
       })
     }
     const luminance = (value: string) => {
