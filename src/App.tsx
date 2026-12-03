@@ -132,6 +132,11 @@ const SupplyGroupsScreen = lazyScreen(() => import('@/screens/electricity/Supply
 const TariffsScreen = lazyScreen(() => import('@/screens/electricity/TariffsScreen'))
 const BuyElectricityScreen = lazyScreen(() => import('@/screens/electricity/BuyElectricityScreen'))
 const PurchasesScreen = lazyScreen(() => import('@/screens/electricity/PurchasesScreen'))
+const ElectricityDashboardScreen = lazyScreen(
+  () => import('@/screens/electricity/ElectricityDashboardScreen'),
+)
+const TenantUsageScreen = lazyScreen(() => import('@/screens/electricity/TenantUsageScreen'))
+const VendingReportScreen = lazyScreen(() => import('@/screens/reports/VendingReportScreen'))
 const NewTariffScreen = lazyScreen(() =>
   import('@/screens/electricity/TariffFormScreen').then((m) => ({ default: m.NewTariffScreen })),
 )
@@ -157,6 +162,8 @@ const BUILT = [
   '/electricity/tariffs',
   '/electricity/buy',
   '/electricity/purchases',
+  '/electricity/overview',
+  '/electricity/usage',
   '/leads',
   '/sales-orders',
   '/invoices',
@@ -197,6 +204,8 @@ const CRM_PAGES: [string, ReactElement][] = [
   ['/electricity/tariffs/:id', <EditTariffScreen />],
   ['/electricity/buy', <BuyElectricityScreen />],
   ['/electricity/purchases', <PurchasesScreen />],
+  ['/electricity/overview', <ElectricityDashboardScreen />],
+  ['/electricity/usage', <TenantUsageScreen />],
   ['/leads', <LeadsScreen />],
   ['/leads/new', <NewLeadScreen />],
   ['/leads/:id', <LeadDetailScreen />],
@@ -238,6 +247,7 @@ const CRM_PAGES: [string, ReactElement][] = [
   ['/reports/customers', <CustomerReportScreen />],
   ['/reports/properties', <PropertyReportScreen />],
   ['/reports/electricity', <ElectricityReportScreen />],
+  ['/reports/vending', <VendingReportScreen />],
   ['/reports/sales', <SalesReportScreen />],
   ['/reports/revenue', <RevenueReportScreen />],
   ['/reports/inventory', <InventoryReportScreen />],

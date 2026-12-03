@@ -1,4 +1,5 @@
 import {
+  Activity,
   Bell,
   Building2,
   CalendarDays,
@@ -47,6 +48,7 @@ const PORTAL_NAV: Record<Exclude<Portal, 'admin'>, NavItem[]> = {
     { to: '/tenant/dashboard', label: 'Home', icon: LayoutDashboard },
     { to: '/tenant/properties', label: 'My Property', icon: Building2 },
     { to: '/tenant/electricity', label: 'Electricity', icon: Gauge },
+    { to: '/tenant/consumption', label: 'Electricity Usage', icon: Activity },
     { to: '/tenant/buy-electricity', label: 'Buy Electricity', icon: ShoppingCart },
     { to: '/tenant/tokens', label: 'My Tokens', icon: KeyRound },
     { to: '/tenant/transactions', label: 'Purchases', icon: Receipt },

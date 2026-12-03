@@ -394,7 +394,7 @@ describe('reports hub', () => {
     expect(screen.getByText('+25% on the previous period')).toBeInTheDocument()
     expect(screen.getByText('80.6%')).toBeInTheDocument()
     const cards = screen.getAllByRole('link', { name: /Open report/ })
-    expect(cards).toHaveLength(8)
+    expect(cards).toHaveLength(9)
     expect(cards[0]).toHaveAttribute('href', '/reports/revenue?range=last-month')
   })
 

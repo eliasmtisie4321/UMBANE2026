@@ -161,6 +161,7 @@ describe('the daily run', () => {
     })
     expect(a.calls.map(([fn]) => fn)).toEqual([
       'run_automations',
+      'run_electricity_alerts',
       'apply_retention',
       'claim_notification_emails',
       'due_messages',
@@ -173,7 +174,11 @@ describe('the daily run', () => {
     expect(await res.json()).toMatchObject({
       email: { status: 'not_configured', missing: ['RESEND_API_KEY'] },
     })
-    expect(a.calls.map(([fn]) => fn)).toEqual(['run_automations', 'apply_retention'])
+    expect(a.calls.map(([fn]) => fn)).toEqual([
+      'run_automations',
+      'run_electricity_alerts',
+      'apply_retention',
+    ])
   })
 
   it('reports a failed run but still sends email', async () => {
@@ -181,6 +186,15 @@ describe('the daily run', () => {
     const res = await handler(a)(cron())
     expect(res.status).toBe(500)
     expect(await res.json()).toMatchObject({ automations: { error: 'boom' } })
+    expect(a.calls.map(([fn]) => fn)).toContain('claim_notification_emails')
+  })
+
+  it('reports a failed electricity check without stopping the rest', async () => {
+    const a = fakeAdmin({ run_electricity_alerts: { error: { message: 'scan failed' } } })
+    const res = await handler(a)(cron())
+    expect(res.status).toBe(500)
+    expect(await res.json()).toMatchObject({ electricityAlerts: { error: 'scan failed' } })
+    expect(a.calls.map(([fn]) => fn)).toContain('apply_retention')
     expect(a.calls.map(([fn]) => fn)).toContain('claim_notification_emails')
   })
 
