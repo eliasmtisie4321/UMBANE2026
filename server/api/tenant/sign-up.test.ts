@@ -19,7 +19,11 @@ const invited = () => ({
   error: null,
 })
 
-function setup(options: FakeOptions = {}, seed: Record<string, Record<string, unknown>[]> = {}) {
+function setup(
+  options: FakeOptions = {},
+  seed: Record<string, Record<string, unknown>[]> = {},
+  emailSetUp = true,
+) {
   const send = vi.fn<(e: OutgoingEmail) => Promise<SendResult>>(async () => ({
     ok: true,
     id: 're_1',
@@ -37,12 +41,18 @@ function setup(options: FakeOptions = {}, seed: Record<string, Record<string, un
       },
     },
   )
+  const signInWithOtp = vi.fn(async () => ({ data: {}, error: null as { message: string } | null }))
+  Object.assign(fake.db.auth, { signInWithOtp })
   const handler = createTenantSignUpHandler({
     env,
     admin: () => fake.db as unknown as SupabaseClient,
-    config: () => ({ from: 'Umbane <hello@umbane.example>', send, integrations: null }),
+    config: () => ({
+      from: emailSetUp ? 'Umbane <hello@umbane.example>' : '',
+      send,
+      integrations: null,
+    }),
   })
-  return { ...fake, send, generateLink, handler }
+  return { ...fake, send, generateLink, signInWithOtp, handler }
 }
 
 const post = (body: Record<string, unknown>, address = '203.0.113.9') =>
@@ -175,6 +185,26 @@ describe('tenant sign-up', () => {
   it('removes the login when the confirmation cannot be sent', async () => {
     const s = setup()
     s.send.mockResolvedValue({ ok: false, retryable: true, error: 'Resend 500' })
+    const res = await s.handler(post(thabo))
+    expect(res.status).toBe(502)
+    expect(s.deletedUsers).toEqual([USER])
+  })
+
+  it('has Supabase email the link through its SMTP when no email account is connected', async () => {
+    const s = setup({}, {}, false)
+    const res = await s.handler(post(thabo))
+    expect(res.status).toBe(202)
+    expect(s.send).not.toHaveBeenCalled()
+    expect(s.signInWithOtp).toHaveBeenCalledWith({
+      email: 'thabo@example.test',
+      options: { shouldCreateUser: false, emailRedirectTo: 'https://umbane.example/welcome' },
+    })
+    expect(s.deletedUsers).toEqual([])
+  })
+
+  it('removes the login when Supabase cannot send the email either', async () => {
+    const s = setup({}, {}, false)
+    s.signInWithOtp.mockResolvedValue({ data: {}, error: { message: 'Error sending magic link' } })
     const res = await s.handler(post(thabo))
     expect(res.status).toBe(502)
     expect(s.deletedUsers).toEqual([USER])
