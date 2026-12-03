@@ -4,6 +4,17 @@ import { getSupabase } from './supabase'
 import type { ServerApi } from './messages'
 import type { Result } from '@/types/api'
 
+/**
+ * Whether the signed-in tenant's login is linked to a customer yet. Row level security shows a
+ * tenant only their own customer record, so any row means linked.
+ */
+export const isMyAccountLinked = (client?: DbClient) =>
+  guarded<boolean>('your account', client, async (c) => {
+    const { data, error } = await c.from('customers').select('id').limit(1)
+    if (error) return err(mapReadError(error, 'Your account'))
+    return ok(((data ?? []) as unknown[]).length > 0)
+  })
+
 /** Link an existing, active client login to a customer by matching business and email. */
 export const linkCustomerPortalAccount = (customerId: string, client?: DbClient) =>
   guarded<{ profileId: string }>('tenant account', client, async (c) => {

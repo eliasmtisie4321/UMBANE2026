@@ -10,6 +10,7 @@ import { mockBackend, type Role } from './support/backend'
 const PAGES: Array<[string, Role | undefined, string]> = [
   ['/login', undefined, 'Sign In'],
   ['/create-account', undefined, 'Create'],
+  ['/tenant/sign-up', undefined, 'Create your tenant account'],
   ['/', 'manager', 'Welcome'],
   ['/customers', 'manager', 'Customers'],
   ['/customers/new', 'staff', 'customer'],

@@ -20,10 +20,10 @@ interface Deps {
 /**
  * GET /api/cron/daily
  * Vercel Cron calls this each morning with "Authorization: Bearer <CRON_SECRET>". It runs every
- * business's switched-on automations, the electricity alert check and the data-retention
- * clean-up, then sends the notification and customer emails waiting in the queues (including any
- * the automations just queued). Each step is reported separately, so one failing does not hide
- * the others.
+ * business's switched-on automations, the electricity alert check, the data-retention clean-up
+ * and the removal of week-old unconfirmed tenant sign-ups, then sends the notification and
+ * customer emails waiting in the queues (including any the automations just queued). Each step is
+ * reported separately, so one failing does not hide the others.
  */
 export function createDailyHandler(deps: Deps) {
   return async function handle(request: Request): Promise<Response> {
@@ -49,6 +49,10 @@ export function createDailyHandler(deps: Deps) {
     const retention = await admin.rpc('apply_retention', {})
     report.retention = retention.error ? { error: retention.error.message } : retention.data
 
+    // Tenant sign-ups never confirmed within a week are removed with their login.
+    const signUps = await admin.rpc('purge_tenant_signups', {})
+    report.expiredSignUps = signUps.error ? { error: signUps.error.message } : signUps.data
+
     if (!canSend(deps.env)) {
       report.email = { status: 'not_configured', missing: missingForEmail(deps.env) }
     } else {
@@ -69,7 +73,10 @@ export function createDailyHandler(deps: Deps) {
         report.customerEmails = { error: (e as Error).message }
       }
     }
-    return json(report, run.error || electricity.error || retention.error ? 500 : 200)
+    return json(
+      report,
+      run.error || electricity.error || retention.error || signUps.error ? 500 : 200,
+    )
   }
 }
 

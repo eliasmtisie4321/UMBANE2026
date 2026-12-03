@@ -154,7 +154,7 @@ export default function LoginScreen({ portal = 'admin' }: { portal?: Portal }) {
           <span className="h-px flex-1 bg-outline-variant" />
         </div>
         <Link
-          to="/create-account"
+          to={portal === 'tenant' ? '/tenant/sign-up' : '/create-account'}
           className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-outline bg-surface px-4 text-label-md font-medium text-primary hover:bg-surface-container"
         >
           Create Account

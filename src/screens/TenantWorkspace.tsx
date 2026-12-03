@@ -1,8 +1,9 @@
-import { Building2, ChevronRight, Gauge, LifeBuoy, ReceiptText, Zap } from 'lucide-react'
+import { Building2, ChevronRight, Clock, Gauge, LifeBuoy, ReceiptText, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Panel, ResourceBoundary } from '@/components/dashboard/Panel'
 import { StatusBadge } from '@/components/data/StatusBadge'
 import { useResource } from '@/hooks/useResource'
+import { isMyAccountLinked } from '@/services/customerPortal'
 import { listProperties } from '@/services/properties'
 
 const query = { search: '', sort: 'name' as const, ascending: true, page: 1, pageSize: 5 }
@@ -14,9 +15,26 @@ export default function TenantWorkspace() {
     () => listProperties(query, filters),
     'tenant-registered-properties',
   )
+  const linked = useResource(() => isMyAccountLinked(), 'tenant-account-linked')
 
   return (
     <div className="mt-6 flex flex-col gap-5">
+      {linked.data === false && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-container px-4 py-3"
+        >
+          <Clock size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-on-surface">Your account is waiting to be linked</p>
+            <p className="mt-1 text-sm text-on-surface-variant">
+              Your property manager has been told you signed up. Once they link your account to
+              your home, you will see your property, electricity, invoices and support requests
+              here. If it takes more than a couple of working days, contact them.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Link to="/properties" className="group rounded-xl border border-outline-variant bg-surface p-4 hover:bg-surface-container-low">
           <Building2 size={20} className="mb-3 text-primary" aria-hidden="true" />

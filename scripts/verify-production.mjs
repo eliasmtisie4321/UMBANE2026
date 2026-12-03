@@ -245,6 +245,7 @@ const MIGRATIONS = [
   ['20261203000021 supply groups, tariffs and occupancies', 'meter_occupancies?select=id&limit=0'],
   ['20261203000022 vending purchases', 'vend_purchases?select=id&limit=0'],
   ['20261203000023 electricity monitoring and alerts', 'electricity_alerts?select=id&limit=0'],
+  ['20261203000024 tenant self sign-up', 'tenant_signups?select=id&limit=0'],
 ]
 
 const rest = (path, init = {}) =>
