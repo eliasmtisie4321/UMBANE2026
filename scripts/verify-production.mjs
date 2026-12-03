@@ -246,6 +246,12 @@ const MIGRATIONS = [
   ['20261203000022 vending purchases', 'vend_purchases?select=id&limit=0'],
   ['20261203000023 electricity monitoring and alerts', 'electricity_alerts?select=id&limit=0'],
   ['20261203000024 tenant self sign-up', 'tenant_signups?select=id&limit=0'],
+  // ['20261203000025 tenant list'] is checked through the RPC's expected anonymous denial.
+  [
+    '20261203000025 tenant list',
+    'rpc/list_tenants',
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' },
+  ],
 ]
 
 const rest = (path, init = {}) =>

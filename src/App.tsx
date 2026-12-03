@@ -138,6 +138,7 @@ const ElectricityDashboardScreen = lazyScreen(
 )
 const TenantUsageScreen = lazyScreen(() => import('@/screens/electricity/TenantUsageScreen'))
 const VendingReportScreen = lazyScreen(() => import('@/screens/reports/VendingReportScreen'))
+const TenantsScreen = lazyScreen(() => import('@/screens/tenants/TenantsScreen'))
 const NewTariffScreen = lazyScreen(() =>
   import('@/screens/electricity/TariffFormScreen').then((m) => ({ default: m.NewTariffScreen })),
 )
@@ -189,6 +190,7 @@ const CRM_PAGES: [string, ReactElement][] = [
   ['/customers/new', <NewCustomerScreen />],
   ['/customers/:id', <CustomerProfileScreen />],
   ['/customers/:id/edit', <EditCustomerScreen />],
+  ['/tenants', <TenantsScreen />],
   ['/properties', <PropertiesScreen />],
   ['/properties/new', <NewPropertyScreen />],
   ['/properties/:id', <PropertyDetailScreen />],

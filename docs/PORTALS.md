@@ -51,6 +51,13 @@ Tenants get an account in one of two ways:
   a password. The managers are notified.
 - **An administrator invites them** from the customer's record.
 
+**Managing tenants**: Quick Add → **Manage tenants** opens `/tenants` (managers and administrators).
+It lists every tenant (a customer who lives or lived at a meter, has a portal login or has been
+invited) with their current home and meter, when they moved in and where their portal account
+stands, with a search and filters. Each name opens the customer record, where tenants are invited
+and linked; moving in and out is on the meter's page (Tenant occupancy). The list comes from
+`list_tenants` (migration `20261203000025_tenant_list.sql`).
+
 A signed-up account is **not linked to any customer** until an administrator links it from the
 customer's record (the customer's email must match the one the tenant signed up with). Until then
 the tenant sees a "waiting to be linked" message and nothing of the business: Row Level Security

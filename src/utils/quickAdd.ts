@@ -12,6 +12,7 @@ import {
   UserPlus,
   UserSearch,
   Users,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import { canAccess } from '@/auth/permissions'
@@ -23,10 +24,14 @@ export interface QuickAddAction {
   icon: LucideIcon
 }
 
-/** Everything that can be created from the top bar, in the order people usually need them. */
+/**
+ * Everything that can be created from the top bar, in the order people usually need them, and the
+ * tenant list (Manage tenants), which has no menu item of its own.
+ */
 export const QUICK_ADD: QuickAddAction[] = [
   { to: '/customers/new', label: 'Customer', icon: Users },
   { to: '/customers/new?tenant=1', label: 'Tenant', icon: House },
+  { to: '/tenants', label: 'Manage tenants', icon: UsersRound },
   { to: '/properties/new', label: 'Property', icon: Building2 },
   { to: '/electricity-meters/new', label: 'Meter', icon: Gauge },
   { to: '/electricity-meters/readings/new', label: 'Meter reading', icon: Activity },
@@ -44,6 +49,5 @@ export const QUICK_ADD: QuickAddAction[] = [
 export const quickAddFor = (role: UserRole) =>
   QUICK_ADD.filter(
     (a) =>
-      canAccess(role, a.to.split('?')[0]) &&
-      (a.label !== 'Tenant' || role === 'administrator'),
+      canAccess(role, a.to.split('?')[0]) && (a.label !== 'Tenant' || role === 'administrator'),
   )
